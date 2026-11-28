@@ -82,6 +82,26 @@ class LivePresenterTest {
         assertNull(not.scaleG)
     }
 
+    /** « Extinction totale » du robot : le repos dit que la base dort, la raison du robot dit comment la réveiller. */
+    @Test fun aSleepingBaseIsAnnouncedOnTheRestingScreen() {
+        val awake = present(input(state())).screen as ReposState
+        assertFalse(awake.asleep)
+        assertTrue(awake.canStartManual)
+        val why = "Base en veille : touchez l'écran du robot pour la réveiller"
+        val s = state(machine = ready.copy(standby = true, tempKnown = false, weightValid = false))
+        val v = present(input(WireFixtures.wire(s.copy(can = s.can.copy(start = no("standby", why))))))
+        assertEquals(Route.REPOS, v.route)
+        val r = v.screen as ReposState
+        assertTrue(r.asleep)
+        assertFalse(r.canStartManual)
+        assertEquals(why, r.startManualReason)
+        // Les mesures datent d'avant la veille : « — », pas un chiffre figé.
+        assertNull(r.bowlC)
+        assertNull(r.scaleG)
+        // Un robot plus ancien (Toque 0.13.0) ne dit rien : le repos comme avant.
+        assertFalse(app.toque.core.companion.MachineWire.fromMap(mapOf("link" to "READY", "ready" to true)).standby)
+    }
+
     @Test fun anOlderRobotWithoutClearKeepsTheRestingScreenAfterAnEnd() {
         val j = job(state = "ABORTED", endReason = "Arrêté")
         val v = present(input(state(job = j, can = WireFixtures.olderRobot(WireFixtures.can(j)), last = ActivityWire(1, "manual",

@@ -854,5 +854,6 @@
   "Recette à reprendre": "Recipe to resume",
   "Étape %d sur %d : reprenez-la sur l'accueil du robot.": "Step %d of %d: resume it from the robot's home screen.",
   "Reprenez-la sur l'accueil du robot.": "Resume it from the robot's home screen.",
-  "Base en veille : touchez l'écran du robot pour la réveiller": "Base in standby: touch the robot's screen to wake it"
+  "Base en veille : touchez l'écran du robot pour la réveiller": "Base in standby: touch the robot's screen to wake it",
+  "En veille": "Standby"
 }

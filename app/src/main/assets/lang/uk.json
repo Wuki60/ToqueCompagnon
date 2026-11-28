@@ -854,5 +854,6 @@
   "Recette à reprendre": "Рецепт, який можна продовжити",
   "Étape %d sur %d : reprenez-la sur l'accueil du robot.": "Крок %d з %d: продовжте його на головному екрані робота.",
   "Reprenez-la sur l'accueil du robot.": "Продовжте його на головному екрані робота.",
-  "Base en veille : touchez l'écran du robot pour la réveiller": "База в режимі сну: торкніться екрана робота, щоб її розбудити"
+  "Base en veille : touchez l'écran du robot pour la réveiller": "База в режимі сну: торкніться екрана робота, щоб її розбудити",
+  "En veille": "База спить"
 }

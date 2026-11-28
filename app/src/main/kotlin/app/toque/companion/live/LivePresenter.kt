@@ -145,11 +145,11 @@ object LivePresenter {
         if (prep != null) return LiveView(Route.MANUEL, preparation(ctx, prep))
         val w = s.waiting
         if (w != null) return LiveView(Route.ATTENTE, AttenteState(link, w.title, ctx.clock(w.sentAt), w.stepCount, w.totalMinutes * 60,
-            bowlC(m), scaleG(m), !m.lidOpen, bowlInPlace(s), servings = w.servings))
+            bowlC(m), scaleG(m), !m.lidOpen, bowlInPlace(s), servings = w.servings, asleep = m.standby))
         val start = startPermission(s)
         return LiveView(Route.REPOS, ReposState(link, bowlC(m), scaleG(m), !m.lidOpen, bowlInPlace(s), s.last?.let { last(ctx, it) },
             canStartManual = start.allowed && Pending.START !in i.pending, startManualReason = start.reason,
-            suspended = s.suspendedSession?.let { SuspendedRecipe(it.title, it.current + 1, it.stepCount) }))
+            suspended = s.suspendedSession?.let { SuspendedRecipe(it.title, it.current + 1, it.stepCount) }, asleep = m.standby))
     }
 
     /** Lancement d'une cuisson manuelle : la permission du robot ; un robot plus ancien ne la connaît pas. */

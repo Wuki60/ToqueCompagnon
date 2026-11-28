@@ -25,10 +25,12 @@ class RobotTiles(c: Context, onTare: () -> Unit) : LinearLayout(c) {
 
     /**
      * [bowlC] null : température non mesurée en ce moment (Smart hors chauffe) ; [scaleG] null : pas une vraie
-     * pesée en ce moment (lame en marche, balance pas prête). Les deux s'affichent « — ».
+     * pesée en ce moment (lame en marche, balance pas prête). Les deux s'affichent « — ». [asleep] : la base
+     * dort, elle ne mesure plus rien ; la température n'a alors pas de note (« mesurée en chauffant » est
+     * celle du Smart).
      */
-    fun set(bowlC: Int?, scaleG: Int?, lidClosed: Boolean, bowlInPlace: Boolean) {
-        temp.set(Fmt.bowl(bowlC), Ui.bowlColor(bowlC), Fmt.bowlNote(bowlC))
+    fun set(bowlC: Int?, scaleG: Int?, lidClosed: Boolean, bowlInPlace: Boolean, asleep: Boolean = false) {
+        temp.set(Fmt.bowl(bowlC), Ui.bowlColor(bowlC), if (asleep && bowlC == null) null else Fmt.bowlNote(bowlC))
         scale.set(if (scaleG == null) "—" else Fmt.grams(scaleG))
         lid.set(if (lidClosed) tr("Fermé") else tr("Ouvert"), if (lidClosed) Ui.TEXT else Ui.WARN)
         bowl.set(if (bowlInPlace) tr("En place") else tr("Retiré"), if (bowlInPlace) Ui.TEXT else Ui.WARN)

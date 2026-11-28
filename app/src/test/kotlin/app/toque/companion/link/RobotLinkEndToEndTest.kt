@@ -187,6 +187,29 @@ class RobotLinkEndToEndTest {
      * Le cas signalé : programme lancé sur le robot pendant que seul le service suit (appli fermée,
      * robot au repos : attente longue de 120 s), il se termine : exactement une alerte de fin.
      */
+    /** « Extinction totale » : le téléphone qui suit apprend que la base dort, puis qu'elle est réveillée, sans rien demander. */
+    @Test fun theSleepOfTheBaseAndItsWakeUpReachThePhone() {
+        val robot = robot()
+        val link = link(listOf(robot.port))
+        pair(robot, link)
+        link.follow("test")
+        eventually("repos, lancement permis") { (view(link).screen as? ReposState)?.canStartManual == true }
+        assertFalse((view(link).screen as ReposState).asleep)
+
+        robot.loop.call { it.setStandby(true) }
+        eventually("base en veille") { (view(link).screen as? ReposState)?.asleep == true }
+        val asleep = view(link).screen as ReposState
+        assertFalse(asleep.canStartManual)
+        assertEquals("Base en veille : touchez l'écran du robot pour la réveiller", asleep.startManualReason)
+        assertNull(asleep.scaleG)
+        // Lancer quand même : le robot refuse avec la même raison.
+        val refused = await<CommandOutcome> { link.start(app.toque.core.companion.StartRequest(seconds = 60, speed = 2), it) }
+        assertEquals("standby", refused.code)
+
+        robot.loop.call { it.setStandby(false) }
+        eventually("base réveillée") { (view(link).screen as? ReposState)?.let { !it.asleep && it.canStartManual } == true }
+    }
+
     @Test fun programStartedOnTheRobotWhileOnlyTheServiceFollows() {
         val robot = robot()
         val answers = java.util.concurrent.atomic.AtomicInteger()
