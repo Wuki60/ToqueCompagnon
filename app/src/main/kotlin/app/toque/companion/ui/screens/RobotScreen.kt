@@ -131,6 +131,8 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
     private val manualDetail = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
     private lateinit var manualYes: View
     private val manualNo = Ui.text(c, tr("Non"), 14f, Ui.TEXT2, Ui.MEDIUM)
+    /** « ✓ Oui » et « Non » de chaque règle fixe de « Depuis ce téléphone » : en lecture seule, c'est non partout. */
+    private val ruleMarks = ArrayList<Pair<View, View>>()
 
     override fun build(): View {
         val column = Ui.vertical(c)
@@ -190,7 +192,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
             tr("Changer le nombre de personnes") to null,
         ).forEachIndexed { i, (t, d) ->
             if (i > 0) rules.addView(Ui.divider(c))
-            rules.addView(settingRow(c, t, d, allowed(), if (d == null) 52 else 60))
+            rules.addView(settingRow(c, t, d, ruleMark(), if (d == null) 52 else 60))
         }
         // Lancement d'une cuisson manuelle : réglé sur le robot (Réglages › Téléphone › Lancer depuis le téléphone).
         rules.addView(Ui.divider(c))
@@ -402,6 +404,18 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         return v
     }
 
+    /** « ✓ Oui » d'une règle fixe, et le « Non » qui le remplace quand ce téléphone est en lecture seule. */
+    private fun ruleMark(): View {
+        val box = Ui.horizontal(c)
+        val yes = allowed()
+        val no = Ui.text(c, tr("Non"), 14f, Ui.TEXT2, Ui.MEDIUM)
+        no.visibility = View.GONE
+        box.addView(yes)
+        box.addView(no)
+        ruleMarks += yes to no
+        return box
+    }
+
     override fun bind(s: RobotState, old: RobotState?) {
         header.set(s.link)
         Ui.set(name, s.robotName)
@@ -429,10 +443,15 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         Ui.show(idleDivider, s.background)
         Ui.set(idleDetail, if (s.idleNoticeShown) tr("Affichée quand rien n'est en cours") else tr("Masquée dans les réglages d'Android"))
         for ((kind, sw) in switches) Ui.setSwitch(sw, kind in s.alerts)
+        // Lecture seule : le robot refuse tout ce qui commande, la liste ne dit plus « Oui ».
+        for ((yes, no) in ruleMarks) {
+            Ui.show(yes, !s.readOnly)
+            Ui.show(no, s.readOnly)
+        }
         val off = s.manualStartOff
         Ui.set(manualDetail, off ?: tr("Couvercle fermé, bol en place"))
-        Ui.show(manualYes, off == null)
-        Ui.show(manualNo, off != null)
+        Ui.show(manualYes, off == null && !s.readOnly)
+        Ui.show(manualNo, off != null || s.readOnly)
         bindLook(s.look)
         bindLanguage(s)
         bindUpdate(s.update)
