@@ -34,6 +34,11 @@ data class ReposState(
     val startManualReason: String = "",
     /** Recette guidée quittée sans être finie, que le robot propose de reprendre sur son accueil, ou null. */
     val suspended: SuspendedRecipe? = null,
+    /**
+     * La base dort (« Extinction totale » du robot, `machine.standby`) : rien ne démarre tant que l'écran du
+     * robot n'a pas été touché. Le robot le dit aussi sous le bouton ([startManualReason]).
+     */
+    val asleep: Boolean = false,
 )
 
 /** Recette à reprendre sur le robot : son titre et l'étape où elle s'est arrêtée (comptée depuis 1). */
@@ -50,6 +55,9 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
     private val lastRow = Ui.horizontal(c)
     private val lastName = Ui.ellipsize(Ui.text(c, "", 15f, Ui.TEXT, Ui.MEDIUM))
     private val lastDetail = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2), 2)
+    private val readyDot = Dot(c, Ui.OK)
+    private lateinit var ready: android.widget.TextView
+    private lateinit var intro: android.widget.TextView
     private lateinit var manual: Ui.Button
     private val manualReason = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f).apply { gravity = Gravity.CENTER }
     private val suspendedTitle = Ui.overline(c)
@@ -68,15 +76,17 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
         // Tout tient dans le cercle : une marge de chaque côté, et l'état sur une seule ligne, rapetissé
         // au besoin (« Base prête », « Base lista » sont plus longs que « Ready »), la pastille à sa gauche.
         Ui.pad(center, RING_INSET, 0, RING_INSET, 0)
-        val ready = Ui.horizontal(c, Gravity.CENTER)
-        ready.addView(Dot(c, Ui.OK), LinearLayout.LayoutParams(Ui.dp(10), Ui.dp(10)).apply { rightMargin = Ui.dp(8) })
-        ready.addView(Ui.fitText(c, tr("Base prête"), 40f, Ui.TEXT, Ui.LIGHT, minScale = 0.5f), Ui.lp(Ui.WRAP, Ui.WRAP))
-        center.addView(ready, Ui.lp(Ui.WRAP, Ui.WRAP))
+        val readyRow = Ui.horizontal(c, Gravity.CENTER)
+        readyRow.addView(readyDot, LinearLayout.LayoutParams(Ui.dp(10), Ui.dp(10)).apply { rightMargin = Ui.dp(8) })
+        ready = Ui.fitText(c, tr("Base prête"), 40f, Ui.TEXT, Ui.LIGHT, minScale = 0.5f)
+        readyRow.addView(ready, Ui.lp(Ui.WRAP, Ui.WRAP))
+        center.addView(readyRow, Ui.lp(Ui.WRAP, Ui.WRAP))
         center.addView(Ui.text(c, tr("rien en cours"), 13f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP, t = 4))
         ringBox.addView(center, Ui.flp())
         card.addView(ringBox, LinearLayout.LayoutParams(Ui.dp(RING), Ui.dp(RING)))
-        card.addView(Ui.text(c, tr("Lancez une cuisson manuelle d'ici, ou une recette ou un programme sur le robot : vous suivrez tout ici."),
-            14f, Ui.TEXT2, lineHeight = 20f).apply { gravity = Gravity.CENTER }, Ui.lp(t = 12))
+        intro = Ui.text(c, tr("Lancez une cuisson manuelle d'ici, ou une recette ou un programme sur le robot : vous suivrez tout ici."),
+            14f, Ui.TEXT2, lineHeight = 20f).apply { gravity = Gravity.CENTER }
+        card.addView(intro, Ui.lp(t = 12))
         // L'icône de la tuile « Cuisson manuelle » de l'accueil du robot.
         manual = Ui.button(c, tr("Cuisson manuelle"), Ui.Style.PRIMARY, Icon.Kind.POT) { actions.openManual() }
         card.addView(manual, Ui.lp(Ui.MATCH, Ui.WRAP, t = 14))
@@ -116,7 +126,12 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
 
     override fun bind(s: ReposState, old: ReposState?) {
         page.header?.set(s.link)
-        tiles.set(s.bowlC, s.scaleG, s.lidClosed, s.bowlInPlace)
+        tiles.set(s.bowlC, s.scaleG, s.lidClosed, s.bowlInPlace, s.asleep)
+        // Base en veille : le cercle le dit, pastille éteinte ; l'invitation à lancer laisse la place à la
+        // raison du robot sous le bouton (comment la réveiller).
+        readyDot.color = if (s.asleep) Ui.TEXT2 else Ui.OK
+        Ui.set(ready, if (s.asleep) tr("En veille") else tr("Base prête"))
+        Ui.show(intro, !s.asleep)
         Ui.setButtonEnabled(manual, s.canStartManual)
         Ui.show(manualReason, !s.canStartManual && s.startManualReason.isNotEmpty())
         Ui.set(manualReason, s.startManualReason)

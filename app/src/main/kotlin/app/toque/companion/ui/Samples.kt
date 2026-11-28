@@ -166,6 +166,10 @@ object Samples {
         ),
     )
 
+    /** La base dort (« Extinction totale » du robot) : plus de mesures, et la raison du robot sous le bouton. */
+    fun reposAsleep() = repos().copy(asleep = true, bowlC = null, scaleG = null, canStartManual = false,
+        startManualReason = tr("Base en veille : touchez l'écran du robot pour la réveiller"))
+
     fun repos() = ReposState(
         bowlC = 64,
         scaleG = 0,

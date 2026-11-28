@@ -32,6 +32,8 @@ data class AttenteState(
     val bowlInPlace: Boolean,
     /** Nombre de personnes choisi sur le robot (0 : la recette n'en indique pas). */
     val servings: Int = 0,
+    /** La base dort (`machine.standby`) : elle ne mesure plus rien, les cartes le montrent sans note. */
+    val asleep: Boolean = false,
 )
 
 class AttenteScreen(c: Context, private val actions: LiveActions, private val nav: Navigator) : Screen<AttenteState>(c) {
@@ -75,6 +77,6 @@ class AttenteScreen(c: Context, private val actions: LiveActions, private val na
         Ui.set(title, s.recipe)
         Ui.set(subtitle, tr("Envoyée à %s · %d étapes · %s", s.sentAt, s.stepCount, Fmt.duration(s.durationS)) +
             if (s.servings > 0) " · " + tr("%d pers.", s.servings) else "")
-        tiles.set(s.bowlC, s.scaleG, s.lidClosed, s.bowlInPlace)
+        tiles.set(s.bowlC, s.scaleG, s.lidClosed, s.bowlInPlace, s.asleep)
     }
 }

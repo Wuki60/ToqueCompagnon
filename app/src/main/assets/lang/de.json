@@ -854,5 +854,6 @@
   "Recette à reprendre": "Rezept zum Fortsetzen",
   "Étape %d sur %d : reprenez-la sur l'accueil du robot.": "Schritt %d von %d: Setzen Sie es auf dem Startbildschirm des Roboters fort.",
   "Reprenez-la sur l'accueil du robot.": "Setzen Sie es auf dem Startbildschirm des Roboters fort.",
-  "Base en veille : touchez l'écran du robot pour la réveiller": "Sockel im Standby: Berühren Sie den Bildschirm des Roboters, um ihn zu wecken"
+  "Base en veille : touchez l'écran du robot pour la réveiller": "Sockel im Standby: Berühren Sie den Bildschirm des Roboters, um ihn zu wecken",
+  "En veille": "Standby"
 }

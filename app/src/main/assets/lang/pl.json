@@ -854,5 +854,6 @@
   "Recette à reprendre": "Przepis do wznowienia",
   "Étape %d sur %d : reprenez-la sur l'accueil du robot.": "Krok %d z %d: wznów go na ekranie głównym robota.",
   "Reprenez-la sur l'accueil du robot.": "Wznów go na ekranie głównym robota.",
-  "Base en veille : touchez l'écran du robot pour la réveiller": "Podstawa uśpiona: dotknij ekranu robota, aby ją obudzić"
+  "Base en veille : touchez l'écran du robot pour la réveiller": "Podstawa uśpiona: dotknij ekranu robota, aby ją obudzić",
+  "En veille": "Uśpiony"
 }

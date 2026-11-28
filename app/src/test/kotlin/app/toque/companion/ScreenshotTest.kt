@@ -107,6 +107,8 @@ class ScreenshotTest {
         Shot("ReposReprendre", Route.REPOS) { s, _ ->
             s.repos.render(Samples.repos().copy(scaleG = null, suspended = SuspendedRecipe("Velouté de potimarron", 4, 6)))
         },
+        // « Extinction totale » du robot : la base dort, le cercle le dit et le bouton donne la raison du robot.
+        Shot("ReposVeille", Route.REPOS) { s, _ -> s.repos.render(Samples.reposAsleep()) },
         Shot("Attente", Route.ATTENTE),
         Shot("Fin", Route.FIN),
         // Titres longs : points de suspension, rien ne déborde.
@@ -453,7 +455,7 @@ class ScreenshotTest {
     private val RENAME_MEALIE_SHOTS = setOf("Robot", "RobotNomLong", "RobotRenommer", "RobotRenommerNom", "RobotRenommerEnvoi",
         "FicheMealie", "FicheMealieMaVersion", "RecettesMealie", "FicheMealieReglages", "MonReglage", "MonReglageFeuille", "MonReglageRecette",
         "MonReglageRefus", "MonReglageChange")
-    private val UK_SHOTS = setOf("ProgrammeSmart", "Repos", "ReposSmart", "ReposReprendre", "RobotLectureSeule", "Main", "Etapes", "Pesee", "Pause", "Recettes", "Fiche", "Courses", "CoursesVide", "Robot", "RobotMiseAJour",
+    private val UK_SHOTS = setOf("ProgrammeSmart", "Repos", "ReposSmart", "ReposReprendre", "ReposVeille", "RobotLectureSeule", "Main", "Etapes", "Pesee", "Pause", "Recettes", "Fiche", "Courses", "CoursesVide", "Robot", "RobotMiseAJour",
         "Journal", "Appairage", "AppairageCode", "Editeur", "Manuel", "Programme")
 
     /** Écran « En direct » avec une cuisson en cours, catalogue, fiche, onglet Robot, éditeur, programme en cours, apparence. */
@@ -535,16 +537,17 @@ class ScreenshotTest {
     }
 
     /**
-     * « Base prête » dans le cercle de l'écran de repos : sur une seule ligne, entier, dans le cercle,
-     * et centré avec sa pastille (un texte plus long que prévu passait à la ligne et décalait tout).
-     * Renvoie le nombre de cercles contrôlés.
+     * « Base prête » (ou « En veille ») dans le cercle de l'écran de repos : sur une seule ligne, entier,
+     * dans le cercle, et centré avec sa pastille (un texte plus long que prévu passait à la ligne et décalait
+     * tout). Renvoie le nombre de cercles contrôlés.
      */
     private fun checkReadyRing(root: View, shot: String, problems: MutableList<String>): Int {
-        val label = tr("Base prête")
+        val labels = setOf(tr("Base prête"), tr("En veille"))
         var seen = 0
         fun visit(v: View) {
             if (v.visibility != View.VISIBLE) return
-            if (v is TextView && v.text.toString() == label) {
+            if (v is TextView && v.text.toString() in labels) {
+                val label = v.text.toString()
                 val row = v.parent as? ViewGroup
                 val box = (row?.parent as? View)?.parent as? ViewGroup
                 if (row != null && box != null && (0 until box.childCount).any { box.getChildAt(it) is Ring }) {

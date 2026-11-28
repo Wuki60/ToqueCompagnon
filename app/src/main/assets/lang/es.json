@@ -854,5 +854,6 @@
   "Recette à reprendre": "Receta por reanudar",
   "Étape %d sur %d : reprenez-la sur l'accueil du robot.": "Paso %d de %d: reanúdela desde el inicio del robot.",
   "Reprenez-la sur l'accueil du robot.": "Reanúdela desde el inicio del robot.",
-  "Base en veille : touchez l'écran du robot pour la réveiller": "Base en reposo: toque la pantalla del robot para despertarla"
+  "Base en veille : touchez l'écran du robot pour la réveiller": "Base en reposo: toque la pantalla del robot para despertarla",
+  "En veille": "En reposo"
 }
