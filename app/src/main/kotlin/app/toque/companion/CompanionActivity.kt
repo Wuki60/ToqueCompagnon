@@ -97,7 +97,13 @@ class CompanionActivity : Activity(), RobotLink.Listener {
         journal = JournalFlow(link, { screens.journal.render(it) }, clock, open = { id -> catalog.openRecipe(id) })
         appearance = AppearanceFlow(link, app.lookStore) { followLook() }
         robot = RobotFlow(link, app.alertPrefs, { screens.robot.render(it) }, notificationsAllowed = { notificationsAllowed() },
-            askNotifications = { askNotifications() }, background = phoneBackground(), clock = clock) { ok, _ ->
+            askNotifications = { askNotifications() }, background = phoneBackground(), clock = clock,
+            cachedRecipeCount = {
+                link.paired?.robotId?.let { app.catalogCache.loadSummaries(it).size } ?: 0
+            },
+            totalCachedRecipeCount = {
+                link.paired?.robotId?.let { app.catalogCache.loadTotal(it) }
+            }) { ok, _ ->
             // L'appairage est déjà oublié ici (écran Appairage affiché) ; le robot ne l'a pas confirmé.
             if (!ok) pairing.reset(cameraAccess(), tr("Ce téléphone est oublié ici, mais le robot ne l'a pas confirmé : retirez-le aussi sur le robot."))
         }.also {

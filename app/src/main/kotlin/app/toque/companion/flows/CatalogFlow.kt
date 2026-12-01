@@ -204,7 +204,7 @@ class CatalogFlow(
                 if (q.isEmpty() && f == RecipeChip.ALL && robotId != null && cache != null) {
                     val existing = cache.loadSummaries(robotId).associateBy { it.id }
                     val combined = if (offset == 0) page.items else (existing.values + page.items).associateBy { it.id }.values.toList()
-                    cache.saveSummaries(robotId, combined)
+                    cache.saveSummaries(robotId, combined, page.total)
                     if (offset == 0) page.filters?.let { cache.saveFilters(robotId, it) }
                 }
                 // Première page : elle remplace les cartes de la recherche précédente.

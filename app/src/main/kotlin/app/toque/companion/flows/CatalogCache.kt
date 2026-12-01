@@ -23,12 +23,25 @@ class CatalogCache(private val dir: File) {
         }
     }
 
-    fun saveSummaries(robotId: String, summaries: List<RecipeSummary>) = synchronized(this) {
+    fun saveSummaries(robotId: String, summaries: List<RecipeSummary>, total: Int? = null) = synchronized(this) {
         dir.mkdirs()
         val f = file("${safe(robotId)}-summaries.json")
         val tmp = File(f.path + ".tmp")
-        tmp.writeText(Json.write(linkedMapOf("items" to summaries.map { it.toMap() })), Charsets.UTF_8)
+        tmp.writeText(Json.write(linkedMapOf<String, Any?>("items" to summaries.map { it.toMap() }).apply {
+            if (total != null) put("total", total)
+        }), Charsets.UTF_8)
         replace(tmp, f)
+    }
+
+    fun loadTotal(robotId: String): Int? = synchronized(this) {
+        val f = file("${safe(robotId)}-summaries.json")
+        if (!f.isFile) return@synchronized null
+        try {
+            val m = Json.parse(f.readText(Charsets.UTF_8)) as Map<*, *>
+            (m["total"] as? Number)?.toInt()?.takeIf { it >= 0 }
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     fun loadFilters(robotId: String): List<CatalogChipWire>? = synchronized(this) {

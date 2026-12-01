@@ -54,6 +54,10 @@ class RobotFlow(
     private val askNotifications: () -> Unit = {},
     private val background: BackgroundFollow = object : BackgroundFollow {},
     private val clock: PhoneClock = PhoneClock(),
+    /** Nombre de recettes disponibles hors ligne : lu du cache local, sans appel réseau. */
+    private val cachedRecipeCount: () -> Int = { 0 },
+    /** Total du catalogue connu lors du dernier téléchargement du cache. */
+    private val totalCachedRecipeCount: () -> Int? = { null },
     /** Après « Oublier » (confirmé par le robot ou non) : message éventuel à montrer. */
     private val onForgotten: (ok: Boolean, message: String) -> Unit = { _, _ -> },
 ) : RobotActions, RobotLink.Listener {
@@ -116,6 +120,8 @@ class RobotFlow(
             language = language?.setting() ?: "auto",
             languages = language?.options().orEmpty(),
             update = updates?.view ?: app.toque.companion.update.UpdateView(),
+            cachedRecipes = cachedRecipeCount(),
+            totalCachedRecipes = totalCachedRecipeCount(),
         )
         if (st != state) {
             state = st

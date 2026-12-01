@@ -19,13 +19,14 @@ class CatalogCacheTest {
             RecipeSummary("gateau", "Gâteau", "Desserts", 50, true, true, false, 2, 4.5),
         )
 
-        cache.saveSummaries(robot, summaries)
+        cache.saveSummaries(robot, summaries, total = 1723)
         cache.saveFilters(robot, listOf(CatalogChipWire("all"), CatalogChipWire("category", "Soupes")))
         val detail = RecipeDetail(id = "soupe", title = "Soupe", category = "Soupes", servings = 4,
             totalMinutes = 35, difficulty = 1, hasImage = true, language = "fr")
         cache.saveDetail(robot, detail)
 
         assertEquals(summaries, cache.loadSummaries(robot))
+        assertEquals(1723, cache.loadTotal(robot))
         assertEquals(2, cache.loadFilters(robot)?.size)
         val cachedDetail = cache.loadDetail(robot, "soupe")
         assertNotNull(cachedDetail)
