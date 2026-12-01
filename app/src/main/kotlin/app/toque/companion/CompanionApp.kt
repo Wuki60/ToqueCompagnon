@@ -11,6 +11,7 @@ import app.toque.companion.alerts.AlertCenter
 import app.toque.companion.alerts.AlertPrefs
 import app.toque.companion.alerts.DiagLog
 import app.toque.companion.alerts.Notifier
+import app.toque.companion.flows.CatalogCache
 import app.toque.companion.flows.RecipePictures
 import app.toque.companion.link.FileLinkStore
 import app.toque.companion.link.FollowPacing
@@ -48,6 +49,8 @@ open class CompanionApp : Application() {
     /** Photos des recettes : mémoire et disque pour tout le processus, pas pour une activité. */
     lateinit var pictures: RecipePictures
         private set
+    /** Catalogue et fiches persistés hors sauvegarde Android, par robot appairé. */
+    val catalogCache by lazy { CatalogCache(File(noBackupFilesDir, "catalogue")) }
     /** Diagnostic des alertes : en mémoire et dans un petit fichier privé de l'appli. */
     val diag = DiagLog()
     private val diagWriter = Executors.newSingleThreadExecutor { r -> Thread(r, "toque-diag").apply { isDaemon = true } }

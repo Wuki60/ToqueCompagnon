@@ -93,7 +93,7 @@ class CompanionActivity : Activity(), RobotLink.Listener {
         live = LiveController(link, shell)
         pairing = PairingFlow(link, { screens.appairage.render(it) }) { access -> cameraWanted(access) }
         catalog = CatalogFlow(link, shell, { screens.recettes.render(it); app.pictures.catalogShown(it.items) }, { screens.fiche.render(it) }, { screens.envoyee.render(it) },
-            schedule, clock, notice = { shell.notice(it) }, share = { subject, text -> shareText(subject, text) })
+            schedule, clock, notice = { shell.notice(it) }, share = { subject, text -> shareText(subject, text) }, cache = app.catalogCache)
         journal = JournalFlow(link, { screens.journal.render(it) }, clock, open = { id -> catalog.openRecipe(id) })
         appearance = AppearanceFlow(link, app.lookStore) { followLook() }
         robot = RobotFlow(link, app.alertPrefs, { screens.robot.render(it) }, notificationsAllowed = { notificationsAllowed() },

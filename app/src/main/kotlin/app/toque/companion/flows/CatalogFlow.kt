@@ -53,6 +53,8 @@ class CatalogFlow(
     private val servingsDelayMs: Long = 300,
     /** Partage d'un texte (sujet, texte) vers l'appli choisie par l'utilisateur (sélecteur d'Android). */
     private val share: (subject: String, text: String) -> Unit = { _, _ -> },
+    /** Cache durable du catalogue et des fiches, par robot. */
+    private val cache: CatalogCache? = null,
 ) : RecipeActions, RobotLink.Listener {
     var list = RecettesState()
         private set
@@ -123,8 +125,20 @@ class CatalogFlow(
 
     // ------------------------------------------------------------------ catalogue
 
-    /** Le catalogue paraît : première page si rien n'est chargé (ou après une erreur). */
+    /** Le catalogue paraît : cache durable d'abord, puis fraîcheur réseau. */
     fun ensureLoaded() {
+        if (!loaded) {
+            val robotId = link.paired?.robotId
+            if (robotId != null && cache != null && list.items.isEmpty()) {
+                val cached = cache.loadSummaries(robotId)
+                if (cached.isNotEmpty()) {
+                    val cards = cached.map { card(it) }
+                    val chips = cache.loadFilters(robotId)?.mapNotNull { it.toChip() }?.takeIf { it.isNotEmpty() } ?: RecipeChip.FIXED
+                    setList(list.copy(items = cards, filters = chips, stale = link.status.phase != LinkPhase.CONNECTED,
+                        hasMore = true, loading = link.status.phase == LinkPhase.CONNECTED))
+                }
+            }
+        }
         if (!loaded || (list.items.isEmpty() && list.error != null)) reload()
     }
 
@@ -188,6 +202,16 @@ class CatalogFlow(
                     }
                     list = list.copy(filters = chips)
                 }
+                val robotId = link.paired?.robotId
+                if (q.isEmpty() && f == RecipeChip.ALL && robotId != null && cache != null) {
+                    val accumulated = if (offset == 0) page.items else {
+                        val old = cache.loadSummaries(robotId).associateBy { it.id }
+                        val all = (old.values + page.items).associateBy { it.id }
+                        all.values.toList()
+                    }
+                    cache.saveSummaries(robotId, accumulated)
+                    if (offset == 0) page.filters?.let { cache.saveFilters(robotId, it) }
+                }
                 // Première page : elle remplace les cartes de la recherche précédente.
                 val before = if (offset == 0) emptyList() else list.items
                 val ids = HashSet<String>()
@@ -228,14 +252,23 @@ class CatalogFlow(
         val c = list.items.firstOrNull { it.id == id }
         val g = ++ficheGen
         setFiche(withSend(FicheState(id, c?.title.orEmpty(), personal = c?.personal ?: false, category = c?.category.orEmpty(),
-            stepCount = 0, favorite = c?.favorite ?: false, picture = c?.picture ?: false, durationMin = c?.durationMin, loading = true)))
+            stepCount = 0, favorite = c?.favorite ?: false, picture = c?.picture ?: false, durationMin = c?.durationMin,
+            loading = link.status.phase == LinkPhase.CONNECTED)))
         if (navigate && nav.current != Route.FICHE) nav.open(Route.FICHE)
         detail = null
+        val robotId = link.paired?.robotId
+        val cached = if (robotId != null) cache?.loadDetail(robotId, id) else null
+        if (cached != null) {
+            detail = cached
+            setFiche(present(fiche(cached)))
+        }
+        if (link.status.phase != LinkPhase.CONNECTED) return
         link.recipe(id) { r ->
             if (g != ficheGen) return@recipe
             r.onSuccess { d ->
                 learn(d)
                 detail = d
+                link.paired?.robotId?.let { cache?.saveDetail(it, d) }
                 // Un nombre choisi sur le téléphone pas encore confirmé reste affiché.
                 val s = syncs[id]
                 if (s != null && s.inFlight == 0) s.confirmed = d
