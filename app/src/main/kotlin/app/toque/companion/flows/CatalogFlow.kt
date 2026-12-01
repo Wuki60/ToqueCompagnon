@@ -125,23 +125,21 @@ class CatalogFlow(
 
     // ------------------------------------------------------------------ catalogue
 
-    /** Le catalogue paraît : cache durable d'abord, puis fraîcheur réseau. */
+    /** Le catalogue paraît : cache hors ligne d'abord, sinon première page réseau. */
     fun ensureLoaded() {
-        if (!loaded) {
+        if (!loaded && list.items.isEmpty() && link.status.phase != LinkPhase.CONNECTED) {
             val robotId = link.paired?.robotId
-            if (robotId != null && cache != null && list.items.isEmpty()) {
-                val cached = cache.loadSummaries(robotId)
-                if (cached.isNotEmpty()) {
-                    val cards = cached.map { card(it) }
-                    val chips = cache.loadFilters(robotId)?.mapNotNull { it.toChip() }?.takeIf { it.isNotEmpty() } ?: RecipeChip.FIXED
-                    setList(list.copy(items = cards, filters = chips, stale = link.status.phase != LinkPhase.CONNECTED,
-                        hasMore = true, loading = link.status.phase == LinkPhase.CONNECTED))
-                }
+            val cached = robotId?.let { cache?.loadSummaries(it) }.orEmpty()
+            if (cached.isNotEmpty()) {
+                val chips = robotId?.let { cache?.loadFilters(it) }?.mapNotNull { it.toChip() }?.takeIf { it.isNotEmpty() } ?: RecipeChip.FIXED
+                setList(list.copy(items = cached.map { card(it) }, filters = chips, stale = true,
+                    hasMore = false, loading = false, error = null))
+                loaded = true
+                return
             }
         }
         if (!loaded || (list.items.isEmpty() && list.error != null)) reload()
     }
-
     private fun setList(s0: RecettesState) {
         // Étoiles en route vers le robot : leur nouvel état, même sur une page arrivée entre-temps.
         val items = if (favPending.isEmpty()) s0.items
@@ -204,12 +202,9 @@ class CatalogFlow(
                 }
                 val robotId = link.paired?.robotId
                 if (q.isEmpty() && f == RecipeChip.ALL && robotId != null && cache != null) {
-                    val accumulated = if (offset == 0) page.items else {
-                        val old = cache.loadSummaries(robotId).associateBy { it.id }
-                        val all = (old.values + page.items).associateBy { it.id }
-                        all.values.toList()
-                    }
-                    cache.saveSummaries(robotId, accumulated)
+                    val existing = cache.loadSummaries(robotId).associateBy { it.id }
+                    val combined = if (offset == 0) page.items else (existing.values + page.items).associateBy { it.id }.values.toList()
+                    cache.saveSummaries(robotId, combined)
                     if (offset == 0) page.filters?.let { cache.saveFilters(robotId, it) }
                 }
                 // Première page : elle remplace les cartes de la recherche précédente.
@@ -252,17 +247,18 @@ class CatalogFlow(
         val c = list.items.firstOrNull { it.id == id }
         val g = ++ficheGen
         setFiche(withSend(FicheState(id, c?.title.orEmpty(), personal = c?.personal ?: false, category = c?.category.orEmpty(),
-            stepCount = 0, favorite = c?.favorite ?: false, picture = c?.picture ?: false, durationMin = c?.durationMin,
-            loading = link.status.phase == LinkPhase.CONNECTED)))
+            stepCount = 0, favorite = c?.favorite ?: false, picture = c?.picture ?: false, durationMin = c?.durationMin, loading = true)))
         if (navigate && nav.current != Route.FICHE) nav.open(Route.FICHE)
         detail = null
-        val robotId = link.paired?.robotId
-        val cached = if (robotId != null) cache?.loadDetail(robotId, id) else null
-        if (cached != null) {
-            detail = cached
-            setFiche(present(fiche(cached)))
+        if (link.status.phase != LinkPhase.CONNECTED) {
+            val robotId = link.paired?.robotId
+            val cached = robotId?.let { cache?.loadDetail(it, id) }
+            if (cached != null) {
+                detail = cached
+                setFiche(present(fiche(cached).copy(loading = false, error = null)))
+                return
+            }
         }
-        if (link.status.phase != LinkPhase.CONNECTED) return
         link.recipe(id) { r ->
             if (g != ficheGen) return@recipe
             r.onSuccess { d ->

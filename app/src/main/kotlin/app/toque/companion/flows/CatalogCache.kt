@@ -6,12 +6,7 @@ import app.toque.core.companion.RecipeSummary
 import app.toque.core.json.Json
 import java.io.File
 
-/**
- * Cache durable du catalogue compagnon, isolé par robot.
- *
- * Résumé, filtres, fiches et photos sont conservés séparément afin que l'écran Recettes
- * puisse s'afficher immédiatement hors ligne. Les entrées sont remplacées atomiquement.
- */
+/** Cache durable du catalogue, isolé par robot appairé. */
 class CatalogCache(private val dir: File) {
     private fun file(name: String) = File(dir, name)
 
@@ -85,5 +80,4 @@ class CatalogCache(private val dir: File) {
             if (!tmp.renameTo(target)) throw java.io.IOException("remplacement impossible : $target")
         }
     }
-
 }

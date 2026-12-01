@@ -1,0 +1,54 @@
+package app.toque.companion.flows
+
+import app.toque.companion.link.MemoryLinkStore
+import app.toque.companion.link.PairedRobot
+import app.toque.companion.link.RobotLink
+import app.toque.companion.ui.screens.FicheState
+import app.toque.companion.ui.screens.RecettesState
+import app.toque.core.companion.CatalogChipWire
+import app.toque.core.companion.RecipeDetail
+import app.toque.core.companion.RecipeSummary
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.nio.file.Files
+
+class CatalogOfflineTest {
+    @Test fun cachedListAndSheetAreRenderedWhenTheRobotIsUnreachable() {
+        val dir = Files.createTempDirectory("toque-catalog-offline").toFile()
+        val cache = CatalogCache(dir)
+        val robotId = "a1b2c3d4e5f6"
+        cache.saveSummaries(robotId, listOf(RecipeSummary("soupe", "Soupe", "Soupes", 35, false, false, true, 2, 0.0)))
+        cache.saveFilters(robotId, listOf(CatalogChipWire("all")))
+        cache.saveDetail(robotId, RecipeDetail(id = "soupe", title = "Soupe", category = "Soupes",
+            servings = 4, baseServings = 4, minServings = 2, maxServings = 8, totalMinutes = 35,
+            difficulty = 1, hasImage = true, language = "fr"))
+
+        val link = RobotLink(MemoryLinkStore(), post = { it.run() }, ownIpv4 = { null })
+        val paired = PairedRobot("127.0.0.1", 8088, "token", "phone", robotId, "Monsieur Cuisine", 0L, "qr")
+        val store = MemoryLinkStore(paired)
+        val offline = RobotLink(store, post = { it.run() }, ownIpv4 = { null })
+
+        var list = RecettesState()
+        var fiche: FicheState? = null
+        val nav = FakeNav()
+        val schedule: Scheduler = { _, r -> { r.run() } }
+        val flow = CatalogFlow(offline, nav, { list = it }, { fiche = it }, {}, schedule, cache = cache)
+
+        offline.follow("test")
+        flow.ensureLoaded()
+
+        assertEquals(1, list.items.size)
+        assertEquals("Soupe", list.items[0].title)
+        assertFalse(flow.list.loading)
+
+        flow.openRecipe("soupe")
+        assertEquals("Soupe", fiche?.title)
+        assertFalse(fiche?.loading == true)
+
+        offline.close()
+        link.close()
+        dir.deleteRecursively()
+    }
+}
