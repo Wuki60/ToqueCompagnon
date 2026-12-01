@@ -81,7 +81,9 @@ class CatalogPagesTest {
         assertTrue(done.await(20, TimeUnit.SECONDS))
         assertTrue("$r", r is PairResult.Paired)
         val nav = FakeNav()
-        return onMain { CatalogFlow(link, nav, onList, {}, {}, schedule).also { nav.select(Tab.RECIPES) } }
+        val cacheDir = java.nio.file.Files.createTempDirectory("catalog-prefetch-test").toFile()
+        val cache = CatalogCache(cacheDir)
+        return onMain { CatalogFlow(link, nav, onList, {}, {}, schedule, cache = cache).also { nav.select(Tab.RECIPES) } }
     }
 
     @Test fun pagesOfFortyEightAndAMatchingLookAhead() {

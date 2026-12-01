@@ -125,6 +125,43 @@ class CatalogFlow(
 
     // ------------------------------------------------------------------ catalogue
 
+    /** Télécharge les pages du catalogue complet en arrière-plan, une fois connues. */
+    private var prefetching = false
+    private var prefetchOffset = 0
+
+    private fun prefetchAll() {
+        if (prefetching || link.status.phase != LinkPhase.CONNECTED || cache == null) return
+        val robotId = link.paired?.robotId ?: return
+        prefetching = true
+        prefetchOffset = 0
+        val requestedTotal = cache.loadTotal(robotId)
+        val known = cache.loadSummaries(robotId)
+        if (requestedTotal != null && known.size >= requestedTotal) {
+            prefetching = false
+            return
+        }
+        prefetchPage(robotId)
+    }
+
+    private fun prefetchPage(robotId: String) {
+        link.recipes("", CatalogFilter.ALL, prefetchOffset, pageSize) { r ->
+            r.onSuccess { page ->
+                if (link.status.phase != LinkPhase.CONNECTED) {
+                    prefetching = false
+                    return@onSuccess
+                }
+                val existing = cache?.loadSummaries(robotId).orEmpty().associateBy { it.id }
+                val combined = (existing.values + page.items).associateBy { it.id }.values.toList()
+                cache?.saveSummaries(robotId, combined, page.total)
+                prefetchOffset += page.items.size
+                if (page.items.isEmpty() || prefetchOffset >= page.total) prefetching = false
+                else prefetchPage(robotId)
+            }.onFailure {
+                prefetching = false
+            }
+        }
+    }
+
     /** Le catalogue paraît : cache hors ligne d'abord, sinon première page réseau. */
     fun ensureLoaded() {
         if (!loaded && list.items.isEmpty() && link.status.phase != LinkPhase.CONNECTED) {
@@ -139,6 +176,7 @@ class CatalogFlow(
             }
         }
         if (!loaded || (list.items.isEmpty() && list.error != null)) reload()
+        prefetchAll()
     }
     private fun setList(s0: RecettesState) {
         // Étoiles en route vers le robot : leur nouvel état, même sur une page arrivée entre-temps.
