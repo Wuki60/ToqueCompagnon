@@ -24,6 +24,7 @@ import app.toque.core.companion.WaitingWire
 import app.toque.core.companion.Wires
 import app.toque.core.i18n.tr
 import app.toque.core.recipes.RecipeChip
+import app.toque.core.recipes.TextNorm
 
 /**
  * Onglet Recettes branché sur la liaison : catalogue (recherche temporisée, filtres, pages à la
@@ -53,6 +54,8 @@ class CatalogFlow(
     private val servingsDelayMs: Long = 300,
     /** Partage d'un texte (sujet, texte) vers l'appli choisie par l'utilisateur (sélecteur d'Android). */
     private val share: (subject: String, text: String) -> Unit = { _, _ -> },
+    /** Cache durable du catalogue et des fiches, par robot. */
+    private val cache: CatalogCache? = null,
 ) : RecipeActions, RobotLink.Listener {
     var list = RecettesState()
         private set
@@ -64,6 +67,8 @@ class CatalogFlow(
     private var listGen = 0
     private var ficheGen = 0
     private var loaded = false
+    /** La grille provient du cache : utilisable sans robot, sans afficher l'indicateur d'une recherche en cours. */
+    private var showingCached = false
     private var cancelSearch: (() -> Unit)? = null
     private var cancelLaunchCheck: (() -> Unit)? = null
     private var state: StateWire? = null
@@ -118,16 +123,148 @@ class CatalogFlow(
             s.then = null
             flush(s)
         }
+        detailPrefetchGeneration++
+        detailPrefetching = false
+        cancelDetailPrefetch?.invoke()
+        cancelDetailPrefetch = null
         closed = true
     }
 
     // ------------------------------------------------------------------ catalogue
 
-    /** Le catalogue paraît : première page si rien n'est chargé (ou après une erreur). */
-    fun ensureLoaded() {
-        if (!loaded || (list.items.isEmpty() && list.error != null)) reload()
+    /** Télécharge les pages du catalogue complet en arrière-plan, une fois connues. */
+    private var prefetching = false
+    private var prefetchOffset = 0
+    /** Fiches complètes, une à la fois, reprises en sautant les fichiers déjà en cache. */
+    private var detailPrefetching = false
+    private var detailPrefetchGeneration = 0
+    private var cancelDetailPrefetch: (() -> Unit)? = null
+
+    private fun prefetchAll() {
+        if (prefetching || link.status.phase != LinkPhase.CONNECTED || cache == null) return
+        val robotId = link.paired?.robotId ?: return
+        if (list.loading) return
+        prefetching = true
+        val requestedTotal = cache.loadTotal(robotId)
+        val known = cache.loadSummaries(robotId)
+        if (requestedTotal != null && known.size >= requestedTotal) {
+            prefetching = false
+            prefetchDetails(robotId)
+            return
+        }
+        prefetchOffset = known.size
+        prefetchPage(robotId)
     }
 
+    private fun prefetchPage(robotId: String) {
+        link.recipes("", CatalogFilter.ALL, prefetchOffset, pageSize) { r ->
+            r.onSuccess { page ->
+                if (link.status.phase != LinkPhase.CONNECTED) {
+                    prefetching = false
+                    return@onSuccess
+                }
+                val existing = cache?.loadSummaries(robotId).orEmpty().associateBy { it.id }
+                val combined = (existing.values + page.items).associateBy { it.id }.values.toList()
+                cache?.saveSummaries(robotId, combined, page.total)
+                prefetchOffset += page.items.size
+                if (page.items.isEmpty() || prefetchOffset >= page.total) {
+                    prefetching = false
+                    if (prefetchOffset >= page.total) prefetchDetails(robotId)
+                } else prefetchPage(robotId)
+            }.onFailure {
+                prefetching = false
+            }
+        }
+    }
+
+    private fun prefetchDetails(robotId: String) {
+        val store = cache ?: return
+        if (detailPrefetching || link.status.phase != LinkPhase.CONNECTED) return
+        val ids = store.loadSummaries(robotId).map { it.id }.filter { it.isNotBlank() }
+        if (ids.isEmpty()) return
+        detailPrefetching = true
+        val generation = ++detailPrefetchGeneration
+        prefetchDetail(robotId, ids, 0, generation)
+    }
+
+    private fun prefetchDetail(robotId: String, ids: List<String>, start: Int, generation: Int) {
+        val store = cache ?: return
+        if (generation != detailPrefetchGeneration || !detailPrefetching || closed) return
+        if (link.status.phase != LinkPhase.CONNECTED) {
+            detailPrefetching = false
+            return
+        }
+        var index = start
+        while (index < ids.size && store.hasDetail(robotId, ids[index])) index++
+        if (index >= ids.size) {
+            detailPrefetching = false
+            return
+        }
+        val id = ids[index]
+        link.recipe(id) { result ->
+            result.onSuccess { detail ->
+                if (detail.id == id) store.saveDetail(robotId, detail)
+            }
+            if (generation != detailPrefetchGeneration || !detailPrefetching || closed) return@recipe
+            cancelDetailPrefetch = schedule(DETAIL_PREFETCH_DELAY_MS, Runnable {
+                cancelDetailPrefetch = null
+                prefetchDetail(robotId, ids, index + 1, generation)
+            })
+        }
+    }
+
+    private fun cachedSummaries(): List<RecipeSummary> {
+        val robotId = link.paired?.robotId ?: return emptyList()
+        return cache?.loadSummaries(robotId).orEmpty()
+    }
+
+    /** Recherche locale dans les résumés cachés (hors ligne : pas d'appel au robot). */
+    private fun offlineFetch(g: Int, offset: Int) {
+        val cached = cachedSummaries()
+        if (cached.isEmpty()) return
+        val query = TextNorm.normalize(list.query.trim())
+        val filter = list.filter
+        val selected = cached.filter { r ->
+            val normalizedTitle = TextNorm.normalize(r.title)
+            val normalizedCategory = TextNorm.normalize(r.category)
+            val textMatch = query.isEmpty() || normalizedTitle.contains(query) || normalizedCategory.contains(query)
+            val filterMatch = when (filter.kind) {
+                RecipeChip.Kind.ALL -> true
+                RecipeChip.Kind.FAVORITES -> r.favorite
+                RecipeChip.Kind.USER -> r.user
+                RecipeChip.Kind.QUICK -> r.totalMinutes > 0 && r.totalMinutes <= 30
+                RecipeChip.Kind.CATEGORY -> TextNorm.normalize(r.category) == TextNorm.normalize(filter.category)
+                else -> true
+            }
+            textMatch && filterMatch
+        }.sortedWith(compareBy<RecipeSummary> { TextNorm.normalize(it.title) })
+        val before = if (offset == 0) emptyList() else list.items
+        val from = offset.coerceIn(0, selected.size)
+        val pageItems = selected.subList(from, minOf(selected.size, from + pageSize)).map { card(it) }
+        val ids = before.mapTo(HashSet()) { it.id }
+        val items = before + pageItems.filter { ids.add(it.id) }
+        showingCached = true
+        setList(list.copy(items = items, stale = false, hasMore = from + pageItems.size < selected.size,
+            loading = false, error = null))
+    }
+
+    /** Le catalogue paraît : cache hors ligne d'abord, sinon première page réseau. */
+    fun ensureLoaded() {
+        if (!loaded && list.items.isEmpty() && link.status.phase != LinkPhase.CONNECTED) {
+            val robotId = link.paired?.robotId
+            val cached = cachedSummaries()
+            if (cached.isNotEmpty()) {
+                val chips = robotId?.let { cache?.loadFilters(it) }?.mapNotNull { it.toChip() }?.takeIf { it.isNotEmpty() } ?: RecipeChip.FIXED
+                showingCached = true
+                setList(list.copy(items = cached.map { card(it) }, filters = chips, stale = false,
+                    hasMore = false, loading = false, error = null))
+                loaded = true
+                return
+            }
+        }
+        if (!loaded || (list.items.isEmpty() && list.error != null)) reload()
+        prefetchAll()
+    }
     private fun setList(s0: RecettesState) {
         // Étoiles en route vers le robot : leur nouvel état, même sur une page arrivée entre-temps.
         val items = if (favPending.isEmpty()) s0.items
@@ -161,12 +298,20 @@ class CatalogFlow(
     fun reload() {
         loaded = true
         val g = ++listGen
-        setList(list.copy(stale = list.items.isNotEmpty(), hasMore = false, loading = true, error = null))
+        if (link.status.phase != LinkPhase.CONNECTED && showingCached && cachedSummaries().isNotEmpty()) {
+            offlineFetch(g, 0)
+            return
+        }
+        setList(list.copy(stale = list.items.isNotEmpty() && !showingCached, hasMore = false, loading = true, error = null))
         fetch(g, 0)
     }
 
     override fun loadMore() {
         if (list.loading || !list.hasMore || list.error != null) return
+        if (link.status.phase != LinkPhase.CONNECTED && showingCached && cachedSummaries().isNotEmpty()) {
+            offlineFetch(listGen, list.items.size)
+            return
+        }
         setList(list.copy(loading = true))
         fetch(listGen, list.items.size)
     }
@@ -188,14 +333,27 @@ class CatalogFlow(
                     }
                     list = list.copy(filters = chips)
                 }
+                val robotId = link.paired?.robotId
+                if (q.isEmpty() && f == RecipeChip.ALL && robotId != null && cache != null) {
+                    val existing = cache.loadSummaries(robotId).associateBy { it.id }
+                    val combined = (existing.values + page.items).associateBy { it.id }.values.toList()
+                    cache.saveSummaries(robotId, combined, page.total)
+                    if (offset == 0) page.filters?.let { cache.saveFilters(robotId, it) }
+                }
                 // Première page : elle remplace les cartes de la recherche précédente.
                 val before = if (offset == 0) emptyList() else list.items
                 val ids = HashSet<String>()
                 for (c in before) ids.add(c.id)
                 val items = before + page.items.filter { ids.add(it.id) }.map { card(it) }
+                showingCached = false
                 setList(list.copy(items = items, stale = false, hasMore = page.items.isNotEmpty() && offset + page.items.size < page.total,
                     loading = false, error = null))
+                if (offset == 0) prefetchAll()
             }.onFailure { e ->
+                if (showingCached && cachedSummaries().isNotEmpty()) {
+                    offlineFetch(g, 0)
+                    return@onFailure
+                }
                 val out = CommandOutcome.of(e)
                 if (out.code == "bad_request" && f !in RecipeChip.FIXED) {
                     // Robot plus ancien : il ne connaît que les quatre filtres fixes.
@@ -231,16 +389,40 @@ class CatalogFlow(
             stepCount = 0, favorite = c?.favorite ?: false, picture = c?.picture ?: false, durationMin = c?.durationMin, loading = true)))
         if (navigate && nav.current != Route.FICHE) nav.open(Route.FICHE)
         detail = null
+        if (link.status.phase != LinkPhase.CONNECTED) {
+            val robotId = link.paired?.robotId
+            val cached = robotId?.let { cache?.loadDetail(it, id) }
+            if (cached != null) {
+                detail = cached
+                setFiche(present(fiche(cached).copy(loading = false, error = null)))
+                return
+            }
+            if (link.status.phase == LinkPhase.UNREACHABLE) {
+                fiche?.takeIf { it.id == id }?.let {
+                    setFiche(it.copy(loading = false, error = tr("Le robot ne répond pas pour l'instant.")))
+                }
+                return
+            }
+        }
         link.recipe(id) { r ->
             if (g != ficheGen) return@recipe
             r.onSuccess { d ->
                 learn(d)
                 detail = d
+                link.paired?.robotId?.let { cache?.saveDetail(it, d) }
                 // Un nombre choisi sur le téléphone pas encore confirmé reste affiché.
                 val s = syncs[id]
                 if (s != null && s.inFlight == 0) s.confirmed = d
                 setFiche(present(if (s == null) fiche(d) else sheet(id, s.wanted, s.confirmed)))
-            }.onFailure { e -> fiche?.let { setFiche(it.copy(loading = false, error = CommandOutcome.of(e).message)) } }
+            }.onFailure { e ->
+                val cached = link.paired?.robotId?.let { cache?.loadDetail(it, id) }
+                if (cached != null) {
+                    detail = cached
+                    val s = syncs[id]
+                    if (s != null && s.inFlight == 0) s.confirmed = cached
+                    setFiche(present(if (s == null) fiche(cached) else sheet(id, s.wanted, s.confirmed)))
+                } else fiche?.let { setFiche(it.copy(loading = false, error = CommandOutcome.of(e).message)) }
+            }
         }
     }
 
@@ -651,11 +833,17 @@ class CatalogFlow(
             state = null
             // Le robot a pu être mis à jour entre-temps.
             baseUnsupported = false
+            detailPrefetchGeneration++
+            detailPrefetching = false
+            cancelDetailPrefetch?.invoke()
+            cancelDetailPrefetch = null
+            if (cachedSummaries().isNotEmpty()) showingCached = true
         }
         if (status.phase == LinkPhase.NOT_PAIRED || status.phase == LinkPhase.REMOVED) {
             loaded = false
             listGen++
             list = RecettesState()
+            showingCached = false
             sent = null
             favoritesSupported = false
             writeSupported = false
@@ -665,6 +853,9 @@ class CatalogFlow(
             syncs.clear()
             bases.clear()
             fetchingBases.clear()
+        } else if (status.phase == LinkPhase.CONNECTED && loaded && showingCached) {
+            reload()
+            prefetchAll()
         }
         fiche?.let { f -> withSend(f).takeIf { it != f }?.let { setFiche(it) } }
     }
@@ -674,6 +865,8 @@ class CatalogFlow(
         private const val MAX_BASES = 30
         /** Recettes par page (voir le paramètre pageSize). */
         const val PAGE_SIZE = 48
+        /** Rythme du téléchargement des fiches complètes : une requête à la fois, sans charger le robot. */
+        private const val DETAIL_PREFETCH_DELAY_MS = 150L
 
         fun card(r: RecipeSummary) = RecipeCard(r.id, r.title, r.totalMinutes.takeIf { it > 0 }, r.category, r.user, r.favorite, r.hasImage)
 
