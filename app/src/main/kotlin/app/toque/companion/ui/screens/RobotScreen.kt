@@ -83,7 +83,7 @@ data class RobotState(
     val languages: List<Pair<String, String>> = emptyList(),
     /** Section « Mises à jour » (versions publiées sur GitHub). */
     val update: UpdateView = UpdateView(),
-    /** Nombre de fiches résumées du catalogue gardées hors ligne. */
+    /** Nombre de recettes avec ingrédients et étapes disponibles hors ligne. */
     val cachedRecipes: Int = 0,
     /** Total du catalogue sur le robot lors de la dernière synchronisation du cache. */
     val totalCachedRecipes: Int? = null,

@@ -99,7 +99,7 @@ class CompanionActivity : Activity(), RobotLink.Listener {
         robot = RobotFlow(link, app.alertPrefs, { screens.robot.render(it) }, notificationsAllowed = { notificationsAllowed() },
             askNotifications = { askNotifications() }, background = phoneBackground(), clock = clock,
             cachedRecipeCount = {
-                link.paired?.robotId?.let { app.catalogCache.loadSummaries(it).size } ?: 0
+                link.paired?.robotId?.let { app.catalogCache.detailCount(it) } ?: 0
             },
             totalCachedRecipeCount = {
                 link.paired?.robotId?.let { app.catalogCache.loadTotal(it) }

@@ -75,6 +75,17 @@ class CatalogCache(private val dir: File) {
         }
     }
 
+    fun hasDetail(robotId: String, id: String): Boolean = synchronized(this) {
+        val f = file("${safe(robotId)}-${safe(id)}-detail.json")
+        f.isFile && f.length() > 0
+    }
+
+    /** Nombre de recettes avec une fiche complète réellement disponible hors ligne. */
+    fun detailCount(robotId: String): Int = synchronized(this) {
+        val prefix = "${safe(robotId)}-"
+        dir.listFiles()?.count { it.isFile && it.name.startsWith(prefix) && it.name.endsWith("-detail.json") } ?: 0
+    }
+
     fun saveDetail(robotId: String, detail: RecipeDetail) = synchronized(this) {
         dir.mkdirs()
         val f = file("${safe(robotId)}-${safe(detail.id)}-detail.json")

@@ -54,7 +54,7 @@ class RobotFlow(
     private val askNotifications: () -> Unit = {},
     private val background: BackgroundFollow = object : BackgroundFollow {},
     private val clock: PhoneClock = PhoneClock(),
-    /** Nombre de recettes disponibles hors ligne : lu du cache local, sans appel réseau. */
+    /** Nombre de recettes avec leur fiche complète disponible hors ligne, lu du cache local. */
     private val cachedRecipeCount: () -> Int = { 0 },
     /** Total du catalogue connu lors du dernier téléchargement du cache. */
     private val totalCachedRecipeCount: () -> Int? = { null },

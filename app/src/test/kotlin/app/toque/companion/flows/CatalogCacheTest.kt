@@ -31,6 +31,8 @@ class CatalogCacheTest {
         val cachedDetail = cache.loadDetail(robot, "soupe")
         assertNotNull(cachedDetail)
         assertEquals(detail, cachedDetail)
+        assertTrue(cache.hasDetail(robot, "soupe"))
+        assertEquals(1, cache.detailCount(robot))
 
         dir.deleteRecursively()
     }

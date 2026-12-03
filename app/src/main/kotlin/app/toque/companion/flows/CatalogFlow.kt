@@ -123,6 +123,10 @@ class CatalogFlow(
             s.then = null
             flush(s)
         }
+        detailPrefetchGeneration++
+        detailPrefetching = false
+        cancelDetailPrefetch?.invoke()
+        cancelDetailPrefetch = null
         closed = true
     }
 
@@ -131,6 +135,10 @@ class CatalogFlow(
     /** Télécharge les pages du catalogue complet en arrière-plan, une fois connues. */
     private var prefetching = false
     private var prefetchOffset = 0
+    /** Fiches complètes, une à la fois, reprises en sautant les fichiers déjà en cache. */
+    private var detailPrefetching = false
+    private var detailPrefetchGeneration = 0
+    private var cancelDetailPrefetch: (() -> Unit)? = null
 
     private fun prefetchAll() {
         if (prefetching || link.status.phase != LinkPhase.CONNECTED || cache == null) return
@@ -141,6 +149,7 @@ class CatalogFlow(
         val known = cache.loadSummaries(robotId)
         if (requestedTotal != null && known.size >= requestedTotal) {
             prefetching = false
+            prefetchDetails(robotId)
             return
         }
         prefetchOffset = known.size
@@ -158,11 +167,49 @@ class CatalogFlow(
                 val combined = (existing.values + page.items).associateBy { it.id }.values.toList()
                 cache?.saveSummaries(robotId, combined, page.total)
                 prefetchOffset += page.items.size
-                if (page.items.isEmpty() || prefetchOffset >= page.total) prefetching = false
-                else prefetchPage(robotId)
+                if (page.items.isEmpty() || prefetchOffset >= page.total) {
+                    prefetching = false
+                    if (prefetchOffset >= page.total) prefetchDetails(robotId)
+                } else prefetchPage(robotId)
             }.onFailure {
                 prefetching = false
             }
+        }
+    }
+
+    private fun prefetchDetails(robotId: String) {
+        val store = cache ?: return
+        if (detailPrefetching || link.status.phase != LinkPhase.CONNECTED) return
+        val ids = store.loadSummaries(robotId).map { it.id }.filter { it.isNotBlank() }
+        if (ids.isEmpty()) return
+        detailPrefetching = true
+        val generation = ++detailPrefetchGeneration
+        prefetchDetail(robotId, ids, 0, generation)
+    }
+
+    private fun prefetchDetail(robotId: String, ids: List<String>, start: Int, generation: Int) {
+        val store = cache ?: return
+        if (generation != detailPrefetchGeneration || !detailPrefetching || closed) return
+        if (link.status.phase != LinkPhase.CONNECTED) {
+            detailPrefetching = false
+            return
+        }
+        var index = start
+        while (index < ids.size && store.hasDetail(robotId, ids[index])) index++
+        if (index >= ids.size) {
+            detailPrefetching = false
+            return
+        }
+        val id = ids[index]
+        link.recipe(id) { result ->
+            result.onSuccess { detail ->
+                if (detail.id == id) store.saveDetail(robotId, detail)
+            }
+            if (generation != detailPrefetchGeneration || !detailPrefetching || closed) return@recipe
+            cancelDetailPrefetch = schedule(DETAIL_PREFETCH_DELAY_MS, Runnable {
+                cancelDetailPrefetch = null
+                prefetchDetail(robotId, ids, index + 1, generation)
+            })
         }
     }
 
@@ -289,7 +336,7 @@ class CatalogFlow(
                 val robotId = link.paired?.robotId
                 if (q.isEmpty() && f == RecipeChip.ALL && robotId != null && cache != null) {
                     val existing = cache.loadSummaries(robotId).associateBy { it.id }
-                    val combined = if (offset == 0) page.items else (existing.values + page.items).associateBy { it.id }.values.toList()
+                    val combined = (existing.values + page.items).associateBy { it.id }.values.toList()
                     cache.saveSummaries(robotId, combined, page.total)
                     if (offset == 0) page.filters?.let { cache.saveFilters(robotId, it) }
                 }
@@ -301,7 +348,7 @@ class CatalogFlow(
                 showingCached = false
                 setList(list.copy(items = items, stale = false, hasMore = page.items.isNotEmpty() && offset + page.items.size < page.total,
                     loading = false, error = null))
-                if (offset == 0 && q.isEmpty() && f == RecipeChip.ALL) prefetchAll()
+                if (offset == 0) prefetchAll()
             }.onFailure { e ->
                 if (showingCached && cachedSummaries().isNotEmpty()) {
                     offlineFetch(g, 0)
@@ -350,6 +397,12 @@ class CatalogFlow(
                 setFiche(present(fiche(cached).copy(loading = false, error = null)))
                 return
             }
+            if (link.status.phase == LinkPhase.UNREACHABLE) {
+                fiche?.takeIf { it.id == id }?.let {
+                    setFiche(it.copy(loading = false, error = tr("Le robot ne répond pas pour l'instant.")))
+                }
+                return
+            }
         }
         link.recipe(id) { r ->
             if (g != ficheGen) return@recipe
@@ -361,7 +414,15 @@ class CatalogFlow(
                 val s = syncs[id]
                 if (s != null && s.inFlight == 0) s.confirmed = d
                 setFiche(present(if (s == null) fiche(d) else sheet(id, s.wanted, s.confirmed)))
-            }.onFailure { e -> fiche?.let { setFiche(it.copy(loading = false, error = CommandOutcome.of(e).message)) } }
+            }.onFailure { e ->
+                val cached = link.paired?.robotId?.let { cache?.loadDetail(it, id) }
+                if (cached != null) {
+                    detail = cached
+                    val s = syncs[id]
+                    if (s != null && s.inFlight == 0) s.confirmed = cached
+                    setFiche(present(if (s == null) fiche(cached) else sheet(id, s.wanted, s.confirmed)))
+                } else fiche?.let { setFiche(it.copy(loading = false, error = CommandOutcome.of(e).message)) }
+            }
         }
     }
 
@@ -772,6 +833,10 @@ class CatalogFlow(
             state = null
             // Le robot a pu être mis à jour entre-temps.
             baseUnsupported = false
+            detailPrefetchGeneration++
+            detailPrefetching = false
+            cancelDetailPrefetch?.invoke()
+            cancelDetailPrefetch = null
             if (cachedSummaries().isNotEmpty()) showingCached = true
         }
         if (status.phase == LinkPhase.NOT_PAIRED || status.phase == LinkPhase.REMOVED) {
@@ -800,6 +865,8 @@ class CatalogFlow(
         private const val MAX_BASES = 30
         /** Recettes par page (voir le paramètre pageSize). */
         const val PAGE_SIZE = 48
+        /** Rythme du téléchargement des fiches complètes : une requête à la fois, sans charger le robot. */
+        private const val DETAIL_PREFETCH_DELAY_MS = 150L
 
         fun card(r: RecipeSummary) = RecipeCard(r.id, r.title, r.totalMinutes.takeIf { it > 0 }, r.category, r.user, r.favorite, r.hasImage)
 

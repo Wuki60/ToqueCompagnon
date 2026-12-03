@@ -53,6 +53,7 @@ class CatalogPagesTest {
         }
     }, 0, InetAddress.getByName("127.0.0.1")).also { it.start() }
     private lateinit var link: RobotLink
+    private lateinit var cache: CatalogCache
 
     @After fun tearDown() {
         hold?.countDown()
@@ -83,7 +84,7 @@ class CatalogPagesTest {
         assertTrue("$r", r is PairResult.Paired)
         val nav = FakeNav()
         val cacheDir = java.nio.file.Files.createTempDirectory("catalog-prefetch-test").toFile()
-        val cache = CatalogCache(cacheDir)
+        cache = CatalogCache(cacheDir)
         return onMain { CatalogFlow(link, nav, onList, {}, {}, schedule, cache = cache).also { nav.select(Tab.RECIPES) } }
     }
 
