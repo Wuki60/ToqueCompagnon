@@ -67,6 +67,8 @@ class CatalogFlow(
     private var listGen = 0
     private var ficheGen = 0
     private var loaded = false
+    /** La grille provient du cache : utilisable sans robot, sans afficher l'indicateur d'une recherche en cours. */
+    private var showingCached = false
     private var cancelSearch: (() -> Unit)? = null
     private var cancelLaunchCheck: (() -> Unit)? = null
     private var state: StateWire? = null
@@ -194,7 +196,8 @@ class CatalogFlow(
         val pageItems = selected.subList(from, minOf(selected.size, from + pageSize)).map { card(it) }
         val ids = before.mapTo(HashSet()) { it.id }
         val items = before + pageItems.filter { ids.add(it.id) }
-        setList(list.copy(items = items, stale = true, hasMore = from + pageItems.size < selected.size,
+        showingCached = true
+        setList(list.copy(items = items, stale = false, hasMore = from + pageItems.size < selected.size,
             loading = false, error = null))
     }
 
@@ -205,7 +208,8 @@ class CatalogFlow(
             val cached = cachedSummaries()
             if (cached.isNotEmpty()) {
                 val chips = robotId?.let { cache?.loadFilters(it) }?.mapNotNull { it.toChip() }?.takeIf { it.isNotEmpty() } ?: RecipeChip.FIXED
-                setList(list.copy(items = cached.map { card(it) }, filters = chips, stale = true,
+                showingCached = true
+                setList(list.copy(items = cached.map { card(it) }, filters = chips, stale = false,
                     hasMore = false, loading = false, error = null))
                 loaded = true
                 return
@@ -247,17 +251,17 @@ class CatalogFlow(
     fun reload() {
         loaded = true
         val g = ++listGen
-        if (link.status.phase != LinkPhase.CONNECTED && list.stale && cachedSummaries().isNotEmpty()) {
+        if (link.status.phase != LinkPhase.CONNECTED && showingCached && cachedSummaries().isNotEmpty()) {
             offlineFetch(g, 0)
             return
         }
-        setList(list.copy(stale = list.items.isNotEmpty(), hasMore = false, loading = true, error = null))
+        setList(list.copy(stale = list.items.isNotEmpty() && !showingCached, hasMore = false, loading = true, error = null))
         fetch(g, 0)
     }
 
     override fun loadMore() {
         if (list.loading || !list.hasMore || list.error != null) return
-        if (link.status.phase != LinkPhase.CONNECTED && list.stale && cachedSummaries().isNotEmpty()) {
+        if (link.status.phase != LinkPhase.CONNECTED && showingCached && cachedSummaries().isNotEmpty()) {
             offlineFetch(listGen, list.items.size)
             return
         }
@@ -294,10 +298,15 @@ class CatalogFlow(
                 val ids = HashSet<String>()
                 for (c in before) ids.add(c.id)
                 val items = before + page.items.filter { ids.add(it.id) }.map { card(it) }
+                showingCached = false
                 setList(list.copy(items = items, stale = false, hasMore = page.items.isNotEmpty() && offset + page.items.size < page.total,
                     loading = false, error = null))
                 if (offset == 0 && q.isEmpty() && f == RecipeChip.ALL) prefetchAll()
             }.onFailure { e ->
+                if (showingCached && cachedSummaries().isNotEmpty()) {
+                    offlineFetch(g, 0)
+                    return@onFailure
+                }
                 val out = CommandOutcome.of(e)
                 if (out.code == "bad_request" && f !in RecipeChip.FIXED) {
                     // Robot plus ancien : il ne connaît que les quatre filtres fixes.
@@ -763,11 +772,13 @@ class CatalogFlow(
             state = null
             // Le robot a pu être mis à jour entre-temps.
             baseUnsupported = false
+            if (cachedSummaries().isNotEmpty()) showingCached = true
         }
         if (status.phase == LinkPhase.NOT_PAIRED || status.phase == LinkPhase.REMOVED) {
             loaded = false
             listGen++
             list = RecettesState()
+            showingCached = false
             sent = null
             favoritesSupported = false
             writeSupported = false
@@ -777,7 +788,7 @@ class CatalogFlow(
             syncs.clear()
             bases.clear()
             fetchingBases.clear()
-        } else if (status.phase == LinkPhase.CONNECTED && loaded && list.stale) {
+        } else if (status.phase == LinkPhase.CONNECTED && loaded && showingCached) {
             reload()
             prefetchAll()
         }

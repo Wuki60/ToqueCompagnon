@@ -43,11 +43,13 @@ class CatalogOfflineTest {
 
         assertEquals(2, list.items.size)
         assertTrue(list.items.any { it.title == "Fondue de poireau" })
+        assertFalse(list.stale)
 
         flow.search("poireau")
         assertEquals(1, list.items.size)
         assertEquals("Fondue de poireau", list.items[0].title)
         assertFalse(flow.list.loading)
+        assertFalse(flow.list.stale)
 
         flow.openRecipe("soupe")
         assertEquals("Soupe", fiche?.title)
