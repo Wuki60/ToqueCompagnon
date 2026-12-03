@@ -19,13 +19,15 @@ class CatalogOfflineTest {
         val dir = Files.createTempDirectory("toque-catalog-offline").toFile()
         val cache = CatalogCache(dir)
         val robotId = "a1b2c3d4e5f6"
-        cache.saveSummaries(robotId, listOf(RecipeSummary("soupe", "Soupe", "Soupes", 35, false, false, true, 2, 0.0)))
+        cache.saveSummaries(robotId, listOf(
+            RecipeSummary("soupe", "Soupe", "Soupes", 35, false, false, true, 2, 0.0),
+            RecipeSummary("web-231137", "Fondue de poireau", "Garnitures", 30, false, false, true, 6, 4.4)
+        ))
         cache.saveFilters(robotId, listOf(CatalogChipWire("all")))
         cache.saveDetail(robotId, RecipeDetail(id = "soupe", title = "Soupe", category = "Soupes",
             servings = 4, baseServings = 4, minServings = 2, maxServings = 8, totalMinutes = 35,
             difficulty = 1, hasImage = true, language = "fr"))
 
-        val link = RobotLink(MemoryLinkStore(), post = { it.run() }, ownIpv4 = { null })
         val paired = PairedRobot("127.0.0.1", 8088, "token", "phone", robotId, "Monsieur Cuisine", 0L, "qr")
         val store = MemoryLinkStore(paired)
         val offline = RobotLink(store, post = { it.run() }, ownIpv4 = { null })
@@ -33,14 +35,18 @@ class CatalogOfflineTest {
         var list = RecettesState()
         var fiche: FicheState? = null
         val nav = FakeNav()
-        val schedule: Scheduler = { _, r -> { r.run() } }
+        val schedule: Scheduler = { _, r -> r.run(); {} }
         val flow = CatalogFlow(offline, nav, { list = it }, { fiche = it }, {}, schedule, cache = cache)
 
         offline.follow("test")
         flow.ensureLoaded()
 
+        assertEquals(2, list.items.size)
+        assertTrue(list.items.any { it.title == "Fondue de poireau" })
+
+        flow.search("poireau")
         assertEquals(1, list.items.size)
-        assertEquals("Soupe", list.items[0].title)
+        assertEquals("Fondue de poireau", list.items[0].title)
         assertFalse(flow.list.loading)
 
         flow.openRecipe("soupe")
@@ -48,7 +54,6 @@ class CatalogOfflineTest {
         assertFalse(fiche?.loading == true)
 
         offline.close()
-        link.close()
         dir.deleteRecursively()
     }
 }

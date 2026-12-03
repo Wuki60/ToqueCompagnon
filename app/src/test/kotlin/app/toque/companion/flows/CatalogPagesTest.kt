@@ -1,5 +1,6 @@
 package app.toque.companion.flows
 
+import app.toque.companion.link.LinkPhase
 import app.toque.companion.link.MemoryLinkStore
 import app.toque.companion.link.PairResult
 import app.toque.companion.link.RobotLink
@@ -105,6 +106,18 @@ class CatalogPagesTest {
         assertEquals(60, onMain { list.items.map { it.id }.toSet().size })
     }
 
+    @Test fun prefetchStartsAfterTheVisiblePageWhenConnected() {
+        var list = RecettesState()
+        val flow = flow { list = it }
+        onMain { link.follow("catalog-prefetch-test") }
+        eventually("liaison connectée") { link.status.phase == LinkPhase.CONNECTED }
+        onMain { flow.ensureLoaded() }
+        eventually("première page visible") { !list.loading && list.items.size == 48 }
+        eventually("préchargement de la page suivante") { asked.contains("|48|48") }
+        assertEquals("|0|48", asked.first())
+        assertEquals("|48|48", asked.last())
+    }
+
     @Test fun searchKeepsThePreviousCardsUntilTheAnswer() {
         var list = RecettesState()
         val seen = CopyOnWriteArrayList<RecettesState>()
@@ -117,7 +130,7 @@ class CatalogPagesTest {
         // La réponse est retenue : la recherche est partie, les cartes d'avant restent, estompées.
         hold = CountDownLatch(1)
         onMain { flow.search("Soupe") }
-        eventually("recherche partie") { asked.size == 2 && list.loading }
+        eventually("recherche partie") { asked.any { it.startsWith("Soupe|") } && list.loading }
         onMain {
             assertTrue(list.stale)
             assertEquals(before, list.items)
