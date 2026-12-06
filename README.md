@@ -104,7 +104,7 @@ The app is translated **with the same system as Toque**: texts are written in Fr
 
 - `en.json` must be complete; other languages may have gaps (the text then stays in French), but no
   unknown text and the same `%s` / `%d`. A test checks it.
-- Available in French, English, German, Spanish, Catalan, Ukrainian and Polish, like Toque. By default the app
+- Available in French, English, German, Spanish, Catalan, Ukrainian, Polish and Portuguese (Portugal), like Toque. By default the app
   follows the phone's language; change it in **Robot › Langue · Language**.
 
 ## Building

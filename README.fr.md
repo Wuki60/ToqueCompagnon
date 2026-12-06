@@ -107,7 +107,7 @@ L'appli se traduit **avec le même système que Toque** : les textes sont écrit
 
 - `en.json` doit être complet ; les autres langues peuvent avoir des manques (le texte reste alors en
   français), mais aucun texte inconnu et les mêmes `%s` / `%d`. Un test le vérifie.
-- Langues disponibles : français, anglais, allemand, espagnol, catalan, ukrainien et polonais, comme Toque. Par
+- Langues disponibles : français, anglais, allemand, espagnol, catalan, ukrainien, polonais et portugais (Portugal), comme Toque. Par
   défaut l'appli suit la langue du téléphone ; on la change dans **Robot › Langue · Language**.
 
 ## Compiler
