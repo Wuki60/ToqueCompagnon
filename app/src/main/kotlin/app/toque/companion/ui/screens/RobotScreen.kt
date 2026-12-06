@@ -83,6 +83,10 @@ data class RobotState(
     val languages: List<Pair<String, String>> = emptyList(),
     /** Section « Mises à jour » (versions publiées sur GitHub). */
     val update: UpdateView = UpdateView(),
+    /** Nombre de recettes avec ingrédients et étapes disponibles hors ligne. */
+    val cachedRecipes: Int = 0,
+    /** Total du catalogue sur le robot lors de la dernière synchronisation du cache. */
+    val totalCachedRecipes: Int? = null,
 )
 
 class RobotScreen(c: Context, private val actions: RobotActions, private val nav: Navigator) : Screen<RobotState>(c) {
@@ -91,6 +95,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
     private val name = Ui.ellipsize(Ui.text(c, "", 16f, Ui.TEXT, Ui.MEDIUM))
     private val version = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2), 2)
     private val paired = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2), 2)
+    private val cachedRecipes = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
     /** Nom de ce téléphone sur le robot (« Téléphone appairé » tant que le robot ne l'a pas dit) ; 24 caractères tiennent sur deux lignes. */
     private val phoneTitle = Ui.ellipsize(Ui.text(c, tr("Téléphone appairé"), 15f), 2)
     private lateinit var forget: Ui.Button
@@ -162,6 +167,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         forget.setPadding(Ui.dp(14), 0, Ui.dp(14), 0)
         phone.addView(forget, Ui.lp(Ui.WRAP, Ui.WRAP))
         robot.addView(phone, Ui.lp(t = 2))
+        robot.addView(cachedRecipes, Ui.lp(l = 56, t = 6))
         // « Renommer » : sous le nom, seulement quand le robot le permet (un robot plus ancien, non).
         rename = Ui.button(c, tr("Renommer"), Ui.Style.OUTLINE, Icon.Kind.EDIT, height = 40, textSize = 14f, iconSize = 16) {
             val st = state
@@ -411,6 +417,13 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
             PairMethod.CODE -> tr("Par code, le %s", s.pairedOn)
         })
         Ui.set(phoneTitle, s.phoneName.ifEmpty { tr("Téléphone appairé") })
+        Ui.set(cachedRecipes, if (s.totalCachedRecipes != null)
+            tr("%d / %d recettes mises en cache hors ligne", s.cachedRecipes, s.totalCachedRecipes)
+        else when (s.cachedRecipes) {
+            0 -> tr("Aucune recette mise en cache hors ligne")
+            1 -> tr("1 recette mise en cache hors ligne")
+            else -> tr("%d recettes mises en cache hors ligne", s.cachedRecipes)
+        })
         Ui.show(readOnly, s.readOnly)
         Ui.show(rename, s.canRename)
         Ui.setButtonEnabled(rename, !s.renaming)
