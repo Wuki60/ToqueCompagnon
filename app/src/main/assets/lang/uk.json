@@ -861,5 +861,16 @@
   "Le robot ne peut pas passer le préchauffage": "Робот не може пропустити попереднє нагрівання",
   "préchauffage en cours": "триває нагрівання",
   "Base en veille": "Режим сну",
-  "touchez l'écran du robot": "торкніться екрана робота"
+  "touchez l'écran du robot": "торкніться екрана робота",
+  "Pas de serveur Tandoor à cette adresse": "За цією адресою немає сервера Tandoor",
+  "Réponse illisible du serveur Tandoor": "Нечитабельна відповідь від сервера Tandoor",
+  "Jeton refusé par Tandoor : vérifiez le jeton et sa portée (read)": "Tandoor відхилив токен: перевірте токен і його область (read)",
+  "Réponse %d du serveur Tandoor": "Відповідь %d від сервера Tandoor",
+  "Certificat du serveur Tandoor non reconnu": "Сертифікат сервера Tandoor не розпізнано",
+  "Serveur Tandoor injoignable": "Сервер Tandoor недоступний",
+  "Durée minimale : %s": "Мінімальна тривалість: %s",
+  "Température %d °C maximum": "Не більше %d °C",
+  "Sous %d °C, pas de chauffe": "Нижче %d °C без нагрівання",
+  "Ramenée à %d °C, le cran du robot juste en dessous": "Встановлено %d °C, найближчий нижчий рівень робота",
+  "Vitesse %d minimum": "Швидкість щонайменше %d"
 }

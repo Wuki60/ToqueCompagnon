@@ -861,5 +861,16 @@
   "Le robot ne peut pas passer le préchauffage": "El robot no puede saltarse el precalentamiento",
   "préchauffage en cours": "precalentando",
   "Base en veille": "En reposo",
-  "touchez l'écran du robot": "toque la pantalla del robot"
+  "touchez l'écran du robot": "toque la pantalla del robot",
+  "Pas de serveur Tandoor à cette adresse": "No hay servidor Tandoor en esta dirección",
+  "Réponse illisible du serveur Tandoor": "Respuesta ilegible del servidor Tandoor",
+  "Jeton refusé par Tandoor : vérifiez le jeton et sa portée (read)": "Token rechazado por Tandoor: revisa el token y su ámbito (read)",
+  "Réponse %d du serveur Tandoor": "Respuesta %d del servidor Tandoor",
+  "Certificat du serveur Tandoor non reconnu": "Certificado del servidor Tandoor no reconocido",
+  "Serveur Tandoor injoignable": "Servidor Tandoor inaccesible",
+  "Durée minimale : %s": "Tiempo mínimo: %s",
+  "Température %d °C maximum": "%d °C como máximo",
+  "Sous %d °C, pas de chauffe": "Por debajo de %d °C, sin calentar",
+  "Ramenée à %d °C, le cran du robot juste en dessous": "Ajustada a %d °C, el nivel del robot justo por debajo",
+  "Vitesse %d minimum": "Velocidad %d como mínimo"
 }

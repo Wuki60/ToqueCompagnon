@@ -91,7 +91,8 @@ Le téléphone ne remplace pas le robot, il le complète.
 - Un téléphone ou une tablette **Android 8** ou plus récent.
 - Un robot Monsieur Cuisine **Connect** ou **Smart** (en test) avec [Toque](https://github.com/Wuki60/MrCuisineVibeConnect) 0.10.0 ou plus récent
   (Toque 0.13.0 pour renommer le téléphone, Mealie et la lecture seule ; Toque 0.14.0 pour le
-  préchauffage de la vapeur et l'extinction totale).
+  préchauffage de la vapeur et l'extinction totale ; Toque 0.15.0 pour lancer sans bol détecté quand
+  le robot ne l'exige pas).
   Sur le Smart, l'appli montre aussi ses programmes (Mixer, Sous-vide, Mijoter…).
 - Le téléphone et le robot sur le **même réseau Wi-Fi**. L'appli retrouve le robot toute seule, même
   quand son adresse change (le robot s'annonce sur le Wi-Fi, et le téléphone cherche aussi sur son réseau).
@@ -128,6 +129,7 @@ L'appli se traduit **avec le même système que Toque** : les textes sont écrit
 ## Crédits
 
 - Idée et proposition : @badrbelhaj1 ([#92](https://github.com/Wuki60/MrCuisineVibeConnect/issues/92)).
+- Traduction portugaise : @Jhacarreiro.
 - Toque et tous ses [contributeurs](https://github.com/Wuki60/MrCuisineVibeConnect#crédits).
 
 🌐 [toqueapp.org](https://toqueapp.org), le site communautaire de Toque · ☕ [Soutenir le projet](https://buymeacoffee.com/toqueapp)
