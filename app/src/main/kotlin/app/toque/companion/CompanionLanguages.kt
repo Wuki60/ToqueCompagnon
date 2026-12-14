@@ -24,13 +24,13 @@ object CompanionLanguages {
     fun choose(context: Context, code: String) {
         val c = if (code == I18n.AUTO || I18n.find(code) != null) code else I18n.AUTO
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, c).apply()
-        I18n.select(I18n.resolve(c, Locale.getDefault().language).code)
+        I18n.select(I18n.resolve(c, Locale.getDefault().toLanguageTag()).code)
     }
 
     /** Langues proposées (code, nom dans sa langue), le français d'abord. */
     fun options(): List<Pair<String, String>> = I18n.languages.map { it.code to it.name }
 
-    fun install(context: Context, systemLanguage: String = Locale.getDefault().language, setting: String? = null) {
+    fun install(context: Context, systemLanguage: String = Locale.getDefault().toLanguageTag(), setting: String? = null) {
         val found = ArrayList<Language>()
         try {
             for (name in context.assets.list("lang").orEmpty().sorted()) {
