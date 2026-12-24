@@ -36,6 +36,25 @@ abstract class Screen<S : Any>(val c: Context) {
         val old = state
         state = s
         bind(s, old)
+        spoken(s)?.let {
+            if (it != spokenTitle) {
+                spokenTitle = it
+                Access.pane(view, it)
+            }
+        }
+    }
+
+    /**
+     * Ce que le lecteur d'écran dit quand l'écran paraît, puis à chaque fois que cela change : son nom, et sur « En
+     * direct » ce qu'il faut savoir tout de suite (l'étape et sa consigne, la cause d'une pause…). Jamais une mesure
+     * qui bouge sans cesse.
+     */
+    protected abstract fun spoken(s: S): String?
+    private var spokenTitle: String? = null
+
+    /** L'écran vient de paraître : Android 8 ne dit pas son nom de lui-même. */
+    fun sayTitle() {
+        if (android.os.Build.VERSION.SDK_INT < 28) spokenTitle?.let { Access.say(view, it) }
     }
 
     protected abstract fun build(): View

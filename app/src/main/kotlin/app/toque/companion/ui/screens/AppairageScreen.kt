@@ -22,6 +22,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import app.toque.companion.scan.QrScannerView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.Navigator
@@ -133,7 +134,7 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
         brand.addView(Icon(c, Icon.Kind.POT, Ui.ACCENT_INK), LinearLayout.LayoutParams(Ui.dp(24), Ui.dp(24)).apply { rightMargin = Ui.dp(10) })
         brand.addView(Ui.text(c, "Toque Compagnon", 15f, Ui.TEXT, Ui.MEDIUM))
         head.addView(brand)
-        head.addView(Ui.text(c, tr("Appairer ce téléphone"), 26f, Ui.TEXT, Ui.MEDIUM, lineHeight = 32f).apply { letterSpacing = -0.2f / 26f },
+        head.addView(Access.heading(Ui.text(c, tr("Appairer ce téléphone"), 26f, Ui.TEXT, Ui.MEDIUM, lineHeight = 32f)).apply { letterSpacing = -0.2f / 26f },
             Ui.lp(t = 22))
         head.addView(Ui.text(c, tr("À faire une seule fois, devant le robot. Ensuite, ce téléphone pourra le suivre et le piloter."),
             15f, Ui.TEXT2, lineHeight = 21f), Ui.lp(t = 8))
@@ -170,7 +171,6 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
         Ui.pad(scanError, 14, 12, 16, 12)
         scanError.addView(Icon(c, Icon.Kind.WARNING, Ui.WARN), LinearLayout.LayoutParams(Ui.dp(20), Ui.dp(20)).apply { rightMargin = Ui.dp(10) })
         scanError.addView(scanErrorText, Ui.lp(0, Ui.WRAP, 1f))
-        scanError.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         column.addView(scanError, Ui.lp(l = 20, t = 16, r = 20))
 
         val steps = Ui.card(c)
@@ -221,6 +221,7 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
             filters = arrayOf(InputFilter.LengthFilter(6))
             imeOptions = EditorInfo.IME_ACTION_DONE
             contentDescription = tr("Code à 6 chiffres")
+            Access.field(this)
             setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { trySubmit(); true } else false }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -251,13 +252,13 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
             gravity = Gravity.CENTER_VERTICAL
             imeOptions = EditorInfo.IME_ACTION_DONE
             contentDescription = tr("Adresse du robot")
+            Access.field(this)
             setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_DONE) { trySubmit(); true } else false }
         }
         addressBox.addView(address, Ui.lp(t = 8))
         addressBox.addView(Ui.text(c, tr("Elle s'affiche sur l'écran d'appairage du robot, sous le code."), 13f, Ui.TEXT2, lineHeight = 18f), Ui.lp(t = 6))
         column.addView(addressBox, Ui.lp(l = 20, t = 22, r = 20))
 
-        codeError.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         column.addView(codeError, Ui.lp(l = 20, t = 16, r = 20))
         codeBusy.addView(ProgressBar(c).apply {
             isIndeterminate = true
@@ -277,7 +278,7 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
     }
 
     private fun numbered(n: Int, text: String): View {
-        val row = Ui.horizontal(c, Gravity.TOP)
+        val row = Access.group(Ui.horizontal(c, Gravity.TOP))
         row.addView(StepMarker(c).apply { set(StepStatus.TODO, n) }, LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)).apply { rightMargin = Ui.dp(12) })
         row.addView(Ui.text(c, text, 15f, lineHeight = 21f), Ui.lp(0, Ui.WRAP, 1f))
         return row
@@ -354,7 +355,13 @@ class AppairageScreen(c: Context, private val actions: PairingActions, private v
         }
         refresh(s)
         updateScanner()
+        // Dits tout de suite : un message qui vient de paraître ne se dit pas tout seul.
+        if (s.busy && old?.busy != true) Access.say(pages, tr("Appairage en cours…"))
+        else if (!s.busy && (s.error != old?.error || old?.busy == true)) s.error?.let { Access.say(pages, message(it)) }
     }
+
+    /** Le code (lu à l'écran du robot) se tape ; l'appareil photo demande de voir où viser. */
+    override fun spoken(s: AppairageState): String = Access.sentence(tr("Appairer ce téléphone"), s.message.orEmpty())
 
     private fun refresh(s: AppairageState) {
         val camera = if (cameraBroken && s.camera == CameraAccess.READY) CameraAccess.UNAVAILABLE else s.camera

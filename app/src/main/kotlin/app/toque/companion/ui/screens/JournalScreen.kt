@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.EmptyState
 import app.toque.companion.ui.ChipRow
 import app.toque.companion.ui.Icon
@@ -99,6 +100,8 @@ class JournalScreen(c: Context, private val actions: JournalActions, private val
         return root
     }
 
+    override fun spoken(s: JournalState): String = tr("Journal")
+
     override fun bind(s: JournalState, old: JournalState?) {
         header.set(s.link)
         chips.set(filters, s.filter)
@@ -159,6 +162,7 @@ class JournalScreen(c: Context, private val actions: JournalActions, private val
         private val note = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
 
         init {
+            Access.group(root)
             Ui.pad(root, 14, 14, 16, 14)
             val head = Ui.horizontal(c)
             head.addView(badge, LinearLayout.LayoutParams(Ui.dp(36), Ui.dp(36)).apply { rightMargin = Ui.dp(12) })

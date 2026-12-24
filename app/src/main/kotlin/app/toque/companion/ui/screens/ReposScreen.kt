@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Dot
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.IconBadge
@@ -70,7 +71,7 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
         Ui.pad(card, 22, 18, 22, 18)
         val ringBox = FrameLayout(c)
         ringBox.addView(Ring(c, 12f).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, Ui.flp())
-        val center = Ui.vertical(c, Gravity.CENTER)
+        val center = Access.group(Ui.vertical(c, Gravity.CENTER))
         // Tout tient dans le cercle : une marge de chaque côté, et l'état sur une seule ligne, rapetissé
         // au besoin (« Base prête », « Base lista » sont plus longs que « Ready »), la pastille à sa gauche.
         Ui.pad(center, RING_INSET, 0, RING_INSET, 0)
@@ -95,6 +96,7 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
         // Recette quittée sans être finie : elle se reprend sur l'accueil du robot (rien à toucher ici).
         suspendedTitle.text = tr("Recette à reprendre")
         page.body.addView(suspendedTitle, Ui.lp(l = 20, t = 18, r = 20))
+        Access.group(suspendedRow)
         suspendedRow.background = Ui.round(Ui.SURFACE, 20f)
         Ui.pad(suspendedRow, 14, 14, 14, 14)
         suspendedRow.addView(IconBadge(c, Icon.Kind.PAUSE), LinearLayout.LayoutParams(Ui.dp(36), Ui.dp(36)).apply { rightMargin = Ui.dp(12) })
@@ -122,6 +124,8 @@ class ReposScreen(c: Context, private val actions: LiveActions, private val nav:
         page.body.addView(lastRow, Ui.lp(l = 20, t = 10, r = 20))
         return page.root
     }
+
+    override fun spoken(s: ReposState): String = Access.sentence(tr("En direct"), if (s.standby) tr("Base en veille") else tr("Base prête"))
 
     override fun bind(s: ReposState, old: ReposState?) {
         page.header?.set(s.link)

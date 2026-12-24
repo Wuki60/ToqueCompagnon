@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
@@ -75,7 +76,7 @@ class EnvoyeeScreen(c: Context, private val actions: LiveActions, private val pi
         card.addView(launch.root, Ui.lp(t = 12))
         column.addView(card, Ui.lp(l = 20, t = 8, r = 20))
 
-        val recipe = Ui.horizontal(c)
+        val recipe = Access.group(Ui.horizontal(c))
         recipe.background = Ui.round(Ui.SURFACE, 20f)
         Ui.pad(recipe, 12, 12, 12, 12)
         recipe.addView(thumb, LinearLayout.LayoutParams(Ui.dp(56), Ui.dp(56)).apply { rightMargin = Ui.dp(12) })
@@ -98,6 +99,12 @@ class EnvoyeeScreen(c: Context, private val actions: LiveActions, private val pi
 
     private lateinit var waitingChip: View
     private lateinit var waitingText: View
+
+    override fun spoken(s: EnvoyeeState): String = Access.sentence(s.title, when {
+        s.removed -> tr("Retirée du robot")
+        s.receivedAt != null -> tr("En attente sur le robot")
+        else -> tr("En route vers le robot…")
+    })
 
     override fun bind(s: EnvoyeeState, old: EnvoyeeState?) {
         // Retirée : elle n'attend plus, la pastille « En attente » tomberait faux.
@@ -132,6 +139,7 @@ class EnvoyeeScreen(c: Context, private val actions: LiveActions, private val pi
         private val time: TextView = Ui.tabular(Ui.text(c, "", 13f, Ui.TEXT2))
 
         init {
+            Access.group(root)
             root.addView(marker, LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)).apply { rightMargin = Ui.dp(12) })
             val col = Ui.vertical(c)
             col.addView(title)

@@ -11,6 +11,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.ConfirmSheet
 import app.toque.companion.ui.EmptyState
 import app.toque.companion.ui.Icon
@@ -59,7 +60,7 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
         // En-tête comme les autres onglets : titre, et le nombre d'articles à acheter.
         val header = Ui.horizontal(c)
         Ui.pad(header, 20, 18, 20, 6)
-        header.addView(Ui.ellipsize(Ui.text(c, tr("Courses"), 26f, Ui.TEXT, Ui.MEDIUM).apply { letterSpacing = -0.2f / 26f }),
+        header.addView(Access.heading(Ui.ellipsize(Ui.text(c, tr("Courses"), 26f, Ui.TEXT, Ui.MEDIUM).apply { letterSpacing = -0.2f / 26f })),
             Ui.lp(0, Ui.WRAP, 1f, r = 8))
         header.addView(count, Ui.lp(Ui.WRAP, Ui.WRAP))
         root.addView(header, Ui.lp())
@@ -76,12 +77,13 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
             setTextColor(Ui.TEXT)
             setHintTextColor(Ui.TEXT2)
             hint = tr("Ajouter un article")
+            Access.field(this)
             typeface = Ui.REGULAR
             includeFontPadding = false
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_DONE
-            minHeight = Ui.dp(44)
+            minHeight = Ui.dp(Ui.TOUCH)
             filters = arrayOf<android.text.InputFilter>(android.text.InputFilter.LengthFilter(120))
             Ui.tintField(this)
             setOnEditorActionListener { _, id, _ ->
@@ -130,6 +132,8 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
         field.setText("")
     }
 
+    override fun spoken(s: CoursesState): String = tr("Courses")
+
     override fun bind(s: CoursesState, old: CoursesState?) {
         val n = s.toBuy.size
         Ui.set(count, when {
@@ -138,6 +142,8 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
             n == 1 -> tr("1 article à acheter")
             else -> tr("%d articles à acheter", n)
         })
+        // Un article coché, ajouté ou retiré change de place : le lecteur d'écran dit ce qui reste.
+        if (old != null && s != old) Access.say(count, count.text)
         fill(toBuy, s.toBuy)
         fill(inCart, s.inCart)
         Ui.show(toBuy, s.toBuy.isNotEmpty())
@@ -151,12 +157,15 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
         Ui.show(bottom, s.toBuy.isNotEmpty())
     }
 
+    /** Les lignes sont refaites ; celle que le lecteur d'écran tenait est remplacée par celle qui prend sa place. */
     private fun fill(card: LinearLayout, rows: List<CourseRow>) {
+        val held = if (Access.on(c)) (0 until card.childCount).firstOrNull { Access.focused(card.getChildAt(it)) != null } else null
         card.removeAllViews()
         rows.forEachIndexed { i, r ->
             if (i > 0) card.addView(Ui.divider(c), Ui.lp(Ui.MATCH, maxOf(1, Ui.dp(1)), l = 56))
             card.addView(row(r))
         }
+        if (held != null && card.childCount > 0) Access.focus(card.getChildAt(minOf(held, card.childCount - 1)))
     }
 
     /** Rond à cocher, texte (barré une fois pris), recettes d'origine, et une croix pour retirer. */
@@ -167,7 +176,9 @@ class CoursesScreen(c: Context, private val actions: CoursesActions, private val
         line.isClickable = true
         line.isFocusable = true
         line.background = Ui.pressable(Ui.round(0, 20f), 20f)
-        line.contentDescription = (if (r.checked) tr("Pris") + " : " else "") + r.text
+        // Une case à cocher : « 500 g de farine, Velouté de potimarron, coché ».
+        Access.check(line, r.checked)
+        line.contentDescription = (if (r.checked) tr("Pris") + " : " else "") + r.text + (if (r.from.isNotEmpty()) ", " + r.from else "")
         line.setOnClickListener { actions.toggleItem(r.id) }
 
         val box = FrameLayout(c)

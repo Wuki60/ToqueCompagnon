@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.LiveActions
 import app.toque.companion.ui.LivePage
@@ -65,7 +66,7 @@ class MainScreen(c: Context, private val actions: LiveActions, private val nav: 
     private lateinit var page: LivePage
     private lateinit var header: RecipeHeader
     private val ring = Ring(c, 12f)
-    private val time = Ui.tabular(Ui.text(c, "", 52f, Ui.TEXT, Ui.LIGHT, lineHeight = 56f).apply { letterSpacing = -1f / 52f })
+    private val time = Access.measure(Ui.tabular(Ui.text(c, "", 52f, Ui.TEXT, Ui.LIGHT, lineHeight = 56f).apply { letterSpacing = -1f / 52f }))
     private val timeSub = Ui.text(c, "", 13f, Ui.TEXT2)
     private val action = Ui.ellipsize(Ui.text(c, "", 18f, Ui.TEXT, Ui.MEDIUM))
     private val settings = Ui.chip(c, "", color = Ui.TEXT, size = 13f, height = 30, padH = 12)
@@ -93,7 +94,7 @@ class MainScreen(c: Context, private val actions: LiveActions, private val nav: 
         Ui.pad(card, 18, 18, 18, 16)
         val ringBox = FrameLayout(c)
         ringBox.addView(ring, Ui.flp())
-        val center = Ui.vertical(c, Gravity.CENTER)
+        val center = Access.group(Ui.vertical(c, Gravity.CENTER))
         center.addView(time, Ui.lp(Ui.WRAP, Ui.WRAP))
         center.addView(timeSub, Ui.lp(Ui.WRAP, Ui.WRAP, t = 2))
         ringBox.addView(center, Ui.flp())
@@ -113,6 +114,7 @@ class MainScreen(c: Context, private val actions: LiveActions, private val nav: 
         Ui.pad(step, 16, 14, 16, 14)
         step.addView(instruction)
         step.addView(nextDivider, Ui.lp(Ui.MATCH, maxOf(1, Ui.dp(1)), t = 10))
+        Access.group(nextRow)
         nextRow.addView(Ui.chip(c, tr("Ensuite, à la main"), color = Ui.TEXT, bg = Ui.SURFACE3, size = 12f, height = 24, padH = 9),
             Ui.lp(Ui.WRAP, Ui.WRAP, r = 8))
         nextRow.addView(nextText, Ui.lp(0, Ui.WRAP, 1f))
@@ -138,6 +140,9 @@ class MainScreen(c: Context, private val actions: LiveActions, private val nav: 
     }
 
     override fun onHide() = stopRecipe.sheet.hide()
+
+    override fun spoken(s: MainState): String = Access.sentence(tr("Recette · étape %d sur %d", s.stepIndex + 1, s.stepCount), s.action,
+        if (s.preheating) tr("préchauffage en cours") else "", s.instruction)
 
     override fun bind(s: MainState, old: MainState?) {
         page.header?.set(s.link)

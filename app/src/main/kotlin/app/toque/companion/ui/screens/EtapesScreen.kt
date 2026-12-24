@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Dot
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
@@ -74,7 +75,7 @@ data class NowBar(val action: String, val remainingMs: Long, val paused: Boolean
 
 class EtapesScreen(c: Context, private val actions: LiveActions, private val nav: Navigator) : Screen<EtapesState>(c) {
     override val tab = Tab.LIVE
-    private val title = Ui.ellipsize(Ui.text(c, "", 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f))
+    private val title = Access.heading(Ui.ellipsize(Ui.text(c, "", 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)))
     private val subtitle = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2))
     private lateinit var stepsTab: TextView
     private lateinit var ingredientsTab: TextView
@@ -83,7 +84,7 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
     private val ingredientCard = Ui.card(c)
     private val nowBar = Ui.horizontal(c)
     private val nowDot = Dot(c, Ui.ACCENT_INK)
-    private val nowText = Ui.ellipsize(Ui.tabular(Ui.text(c, "", 15f)))
+    private val nowText = Access.countdown(Ui.ellipsize(Ui.tabular(Ui.text(c, "", 15f))))
     private lateinit var nowPause: Ui.Button
     private lateinit var nowStop: Ui.Button
     private lateinit var nowOk: Ui.Button
@@ -165,7 +166,7 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
         t.minHeight = Ui.dp(Ui.TOUCH)
         t.isClickable = true
         t.setOnClickListener { onClick() }
-        return t
+        return Access.tab(t)
     }
 
     /** Couleurs changées : le nouvel écran garde l'onglet choisi (étapes ou ingrédients). */
@@ -186,6 +187,13 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
 
     private lateinit var titlesBox: View
 
+    override fun spoken(s: EtapesState): String {
+        val i = s.steps.indexOfFirst { it.status == StepStatus.CURRENT }
+        val step = s.steps.getOrNull(i) ?: return Access.sentence(s.recipe, tr("%d étapes · %d personnes", s.steps.size, s.servings))
+        return Access.sentence(tr("Recette · étape %d sur %d", i + 1, s.steps.size),
+            if (step.waiting != null) tr("Le robot vous attend") else "", step.title, step.waiting.orEmpty(), s.now?.end.orEmpty())
+    }
+
     override fun bind(s: EtapesState, old: EtapesState?) {
         Ui.show(back, !s.root)
         (titlesBox.layoutParams as LinearLayout.LayoutParams).leftMargin = Ui.dp(if (s.root) 8 else 10)
@@ -200,7 +208,7 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
             ingredientCard.removeAllViews()
             s.ingredients.forEachIndexed { i, ing ->
                 if (i > 0) ingredientCard.addView(Ui.divider(c))
-                val row = Ui.horizontal(c)
+                val row = Access.group(Ui.horizontal(c))
                 row.minimumHeight = Ui.dp(44)
                 row.addView(Ui.text(c, ing.name, 15f, lineHeight = 20f), Ui.lp(0, Ui.WRAP, 1f, t = 8, r = 12, b = 8))
                 row.addView(Ui.tabular(Ui.text(c, ing.quantity, 15f, Ui.TEXT2)))
@@ -250,7 +258,7 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
         private val cardDetail = Ui.text(c, "", 13f, Ui.TEXT2).apply { gravity = Gravity.END }
         private val bar = ProgressLine(c)
         private val timeRow = Ui.baselineRow(c)
-        private val remaining = Ui.tabular(Ui.text(c, "", 15f))
+        private val remaining = Access.countdown(Ui.tabular(Ui.text(c, "", 15f)))
         private val temp = Ui.tabular(Ui.text(c, "", 15f))
         private val body = android.widget.FrameLayout(c)
         private val waitChip = Ui.chip(c, tr("Le robot vous attend"), color = Ui.WARN, bg = Ui.WARN_SOFT, dot = Ui.WARN)
@@ -258,6 +266,7 @@ class EtapesScreen(c: Context, private val actions: LiveActions, private val nav
         private val waitText = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
 
         init {
+            Access.group(root)
             val left = Ui.vertical(c, Gravity.CENTER_HORIZONTAL)
             left.addView(marker, LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)))
             left.addView(line, Ui.lp(Ui.dp(2), 0, 1f, t = 4, b = 4))

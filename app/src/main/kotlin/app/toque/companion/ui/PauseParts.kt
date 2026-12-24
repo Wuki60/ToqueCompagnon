@@ -14,18 +14,18 @@ import app.toque.core.i18n.tr
  */
 class PausedCard(c: Context) : LinearLayout(c) {
     val chip = Ui.chip(c, "", Icon.Kind.PAUSE, Ui.WARN, Ui.WARN_SOFT)
-    private val time = Ui.tabular(Ui.text(c, "", 32f, Ui.TEXT, Ui.LIGHT))
+    private val time = Access.measure(Ui.tabular(Ui.text(c, "", 32f, Ui.TEXT, Ui.LIGHT)))
     private val message = Ui.text(c, "", 15f, Ui.TEXT, lineHeight = 21f)
     private val cancelLine = Ui.horizontal(c)
     private val cancelDivider = Ui.divider(c)
-    private val cancelText = Ui.text(c, "", 14f, Ui.TEXT2, lineHeight = 19f)
+    private val cancelText = Access.countdown(Ui.text(c, "", 14f, Ui.TEXT2, lineHeight = 19f))
 
     init {
         orientation = VERTICAL
         background = Ui.round(Ui.SURFACE, 28f, Ui.WARN_LINE, 1f)
         Ui.pad(this, 20, 20, 20, 20)
         addView(chip, Ui.lp(Ui.WRAP, Ui.WRAP))
-        val row = Ui.baselineRow(c)
+        val row = Access.group(Ui.baselineRow(c))
         row.addView(Ui.ellipsize(Ui.text(c, tr("En pause"), 32f)), Ui.lp(0, Ui.WRAP, 1f, r = 8))
         row.addView(time)
         row.addView(Ui.text(c, tr("restant"), 13f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP, l = 6))
@@ -70,7 +70,7 @@ fun resumeCard(c: Context): LinearLayout {
 
 /** Ligne numérotée d'une carte « POUR REPRENDRE ». */
 fun numberedLine(c: Context, number: Int, text: TextView): LinearLayout {
-    val row = Ui.horizontal(c, android.view.Gravity.TOP)
+    val row = Access.group(Ui.horizontal(c, android.view.Gravity.TOP))
     val marker = StepMarker(c)
     marker.set(StepStatus.TODO, number)
     row.addView(marker, LayoutParams(Ui.dp(22), Ui.dp(22)).apply { rightMargin = Ui.dp(12) })

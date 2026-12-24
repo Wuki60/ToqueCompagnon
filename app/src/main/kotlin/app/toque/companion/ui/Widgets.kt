@@ -127,10 +127,12 @@ class StepMarker(c: Context) : View(c) {
         if (status == this.status && number == this.number) return
         this.status = status
         this.number = number
+        // Le numéro dessiné se lit aussi (« 3. Étape faite ») ; 0 : un repère sans numéro.
+        val n = if (number > 0) "$number." else ""
         contentDescription = when (status) {
-            StepStatus.DONE -> tr("Étape faite")
-            StepStatus.CURRENT -> tr("Étape en cours")
-            StepStatus.TODO -> null
+            StepStatus.DONE -> (n + " " + tr("Étape faite")).trim()
+            StepStatus.CURRENT -> (n + " " + tr("Étape en cours")).trim()
+            StepStatus.TODO -> n.ifEmpty { null }
         }
         invalidate()
     }
@@ -180,9 +182,11 @@ enum class Link { CONNECTED, CONNECTING, OFFLINE }
 
 /** En-tête des écrans « En direct » (et des racines des autres onglets) : titre et pastille de connexion. */
 class LiveHeader(c: Context, titleText: String = tr("En direct")) : LinearLayout(c) {
-    private val title = Ui.text(c, titleText, 26f, Ui.TEXT, Ui.MEDIUM).apply { letterSpacing = -0.2f / 26f }
+    private val title = Access.heading(Ui.text(c, titleText, 26f, Ui.TEXT, Ui.MEDIUM).apply { letterSpacing = -0.2f / 26f })
     private val dot = Dot(c, Ui.OK)
-    private val label = Ui.text(c, "", 14f, Ui.TEXT)
+    // « Robot : Hors ligne », « Robot : Connecté » : dit quand il change pendant que l'écran est affiché.
+    private val label = Access.label(Ui.text(c, "", 14f, Ui.TEXT)) { tr("Robot") + " : " + (it as TextView).text }
+        .apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
     private var link: Link? = null
 
     init {
@@ -216,7 +220,7 @@ class LiveHeader(c: Context, titleText: String = tr("En direct")) : LinearLayout
 /** En-tête « RECETTE · ÉTAPE n SUR m », lien « Les étapes », titre, segments d'avancement. */
 class RecipeHeader(c: Context, onSteps: () -> Unit) : LinearLayout(c) {
     private val overline = Ui.overline(c)
-    private val title = Ui.ellipsize(Ui.text(c, "", 24f, Ui.TEXT, Ui.MEDIUM, lineHeight = 29f), 2)
+    private val title = Access.heading(Ui.ellipsize(Ui.text(c, "", 24f, Ui.TEXT, Ui.MEDIUM, lineHeight = 29f), 2))
     private val segments = SegmentBar(c)
 
     init {
@@ -232,6 +236,7 @@ class RecipeHeader(c: Context, onSteps: () -> Unit) : LinearLayout(c) {
         link.isFocusable = true
         link.background = Ui.pressable(Ui.round(0, 24f), 24f)
         link.setOnClickListener { onSteps() }
+        Access.button(link)
         // Ligne de 48 dp (zone tactile du lien) ; le titre remonte sous elle, comme dans la maquette
         // où le lien déborde de sa ligne de 14 px.
         row.addView(link, Ui.lp(Ui.WRAP, Ui.WRAP))
@@ -250,11 +255,14 @@ class RecipeHeader(c: Context, onSteps: () -> Unit) : LinearLayout(c) {
 
 /** Petite carte de mesure : libellé, grande valeur, ligne secondaire facultative. */
 class StatTile(c: Context, label: String, valueSize: Float, valueLine: Float, padH: Int = 12) : LinearLayout(c) {
-    val value: TextView = Ui.tabular(Ui.text(c, "", valueSize, Ui.TEXT, lineHeight = valueLine))
+    val value: TextView = Access.measure(Ui.tabular(Ui.text(c, "", valueSize, Ui.TEXT, lineHeight = valueLine)))
     val sub: TextView = Ui.ellipsize(Ui.text(c, "", 12f, Ui.TEXT2), 2)
+    /** La mesure sous le doigt du lecteur d'écran : ses changements se disent, sans le noyer. */
+    private val teller = Teller(this, 3_000) { Speak.of(it) ?: it }
 
     init {
         orientation = VERTICAL
+        Access.group(this)
         background = Ui.round(Ui.SURFACE, 20f)
         Ui.pad(this, padH, 12, padH, 12)
         addView(Ui.fitText(c, label, 12f, Ui.TEXT2))
@@ -263,6 +271,7 @@ class StatTile(c: Context, label: String, valueSize: Float, valueLine: Float, pa
     }
 
     fun set(v: String, color: Int = Ui.TEXT, s: String? = null) {
+        if (isAccessibilityFocused || value.isAccessibilityFocused) teller.tell(v) else teller.known(v)
         Ui.set(value, v)
         Ui.setColor(value, color)
         Ui.show(sub, s != null)

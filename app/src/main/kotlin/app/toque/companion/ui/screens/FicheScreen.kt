@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.ConfirmSheet
 import app.toque.companion.ui.EmptyState
@@ -161,7 +162,8 @@ class FicheScreen(c: Context, private val actions: RecipeActions, private val pi
     private val servingsBox = Ui.vertical(c)
     private lateinit var minus: View
     private lateinit var plus: View
-    private val count = Ui.tabular(Ui.text(c, "", 17f, Ui.TEXT, Ui.MEDIUM))
+    // Dit après chaque appui sur − ou +.
+    private val count = Ui.tabular(Ui.text(c, "", 17f, Ui.TEXT, Ui.MEDIUM)).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val notice = Ui.vertical(c)
     private val noticeText = Ui.text(c, "", 14f, Ui.TEXT, lineHeight = 20f)
     private val noticeBowl = Ui.text(c, "", 14f, Ui.WARN, lineHeight = 20f)
@@ -353,6 +355,8 @@ class FicheScreen(c: Context, private val actions: RecipeActions, private val pi
         }
     }
 
+    override fun spoken(s: FicheState): String = s.title
+
     override fun bind(s: FicheState, old: FicheState?) {
         // Autre recette : revenir à l'onglet Ingrédients et en haut de la fiche.
         if (s.id != shownId) {
@@ -471,6 +475,7 @@ class FicheScreen(c: Context, private val actions: RecipeActions, private val pi
         private var tappable: Boolean? = null
 
         init {
+            Access.group(root)
             root.addView(marker, LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)).apply { rightMargin = Ui.dp(12) })
             val col = Ui.vertical(c)
             col.addView(text)
@@ -505,7 +510,7 @@ class FicheScreen(c: Context, private val actions: RecipeActions, private val pi
                 root.isFocusable = tap
                 root.minimumHeight = if (tap) Ui.dp(Ui.TOUCH) else 0
             }
-            root.contentDescription = if (tap) tr("Mon réglage pour l'étape %d", number) + " : " + s.text else null
+            root.contentDescription = if (tap) tr("Mon réglage pour l'étape %d", number) + " : " + Access.sentence(s.text, s.detail, m) else null
         }
     }
 }

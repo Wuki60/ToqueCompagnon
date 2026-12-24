@@ -3,6 +3,7 @@ package app.toque.companion.ui.screens
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Dot
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
@@ -37,7 +38,7 @@ data class AttenteState(
 class AttenteScreen(c: Context, private val actions: LiveActions, private val nav: Navigator) : Screen<AttenteState>(c) {
     override val tab = Tab.LIVE
     private lateinit var page: LivePage
-    private val title = Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f), 2)
+    private val title = Access.heading(Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f), 2))
     private val subtitle = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
     private val tiles = RobotTiles(c) { actions.tare() }
 
@@ -58,7 +59,7 @@ class AttenteScreen(c: Context, private val actions: LiveActions, private val na
         card.addView(buttons, Ui.lp(t = 12))
         page.body.addView(card, Ui.lp(l = 20, t = 12, r = 20))
 
-        val status = Ui.horizontal(c)
+        val status = Access.group(Ui.horizontal(c))
         status.background = Ui.round(Ui.SURFACE, 20f)
         Ui.pad(status, 18, 14, 18, 14)
         status.addView(Dot(c, Ui.OK), LinearLayout.LayoutParams(Ui.dp(10), Ui.dp(10)).apply { rightMargin = Ui.dp(12) })
@@ -69,6 +70,8 @@ class AttenteScreen(c: Context, private val actions: LiveActions, private val na
         page.body.addView(tiles, Ui.lp(l = 20, t = 12, r = 20))
         return page.root
     }
+
+    override fun spoken(s: AttenteState): String = Access.sentence(tr("En direct"), tr("En attente sur le robot"), s.recipe)
 
     override fun bind(s: AttenteState, old: AttenteState?) {
         page.header?.set(s.link)

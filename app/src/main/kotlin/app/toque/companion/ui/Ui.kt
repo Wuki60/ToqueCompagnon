@@ -286,9 +286,12 @@ object Ui {
         return t
     }
 
-    /** Petit titre de section en capitales espacées (« RECETTE · ÉTAPE 5 SUR 6 »). */
+    /**
+     * Petit titre de section en capitales espacées (« RECETTE · ÉTAPE 5 SUR 6 ») ; un titre pour les lecteurs
+     * d'écran aussi, lu tel qu'il est écrit (en capitales, certains mots seraient épelés).
+     */
     fun overline(c: Context, s: String = ""): TextView =
-        text(c, s, 12f, TEXT2, MEDIUM).apply { letterSpacing = 0.8f / 12f; isAllCaps = true }
+        Access.heading(Access.label(text(c, s, 12f, TEXT2, MEDIUM).apply { letterSpacing = 0.8f / 12f; isAllCaps = true }) { (it as TextView).text })
 
     fun sp(c: Context, v: Float): Int =
         Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, c.resources.displayMetrics))
@@ -445,6 +448,9 @@ object Ui {
             isFocusable = true
         }
 
+        /** Un bouton pour les lecteurs d'écran, pas une rangée. */
+        override fun getAccessibilityClassName(): CharSequence = android.widget.Button::class.java.name
+
         fun setStyle(style: Style) {
             background = buttonBackground(style, visibleHeight / 2f, insetV)
             val fg = colors(style).second
@@ -469,6 +475,7 @@ object Ui {
         f.isClickable = true
         f.isFocusable = true
         f.setOnClickListener { onClick(it) }
+        Access.button(f)
         f.layoutParams = LinearLayout.LayoutParams(dp(maxOf(TOUCH, visible)), dp(maxOf(TOUCH, visible)))
         return f
     }
@@ -513,7 +520,7 @@ object Ui {
         setToggle(t, selected, height)
         t.isClickable = true
         t.setOnClickListener { onClick() }
-        return t
+        return Access.choice(t)
     }
 
     fun setToggle(t: TextView, selected: Boolean, height: Int = 44) {
@@ -580,6 +587,7 @@ object Ui {
                 info.className = android.widget.Switch::class.java.name
                 info.isCheckable = true
                 info.isChecked = host.isSelected
+                info.isSelected = false
             }
         }
         setSwitch(t, checked)

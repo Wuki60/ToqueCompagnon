@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
@@ -47,8 +48,8 @@ class FinScreen(c: Context, private val actions: LiveActions, private val nav: N
     override val tab = Tab.LIVE
     private lateinit var page: LivePage
     private val ring = Ring(c, 10f)
-    private val bowl = Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT))
-    private val name = Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f), 2)
+    private val bowl = Access.measure(Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT)))
+    private val name = Access.heading(Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f), 2))
     private val end = Ui.ellipsize(Ui.text(c, "", 17f, Ui.OK, Ui.MEDIUM, lineHeight = 22f), 3)
     private val detail = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f), 2)
     private val settings = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f), 2)
@@ -67,12 +68,12 @@ class FinScreen(c: Context, private val actions: LiveActions, private val nav: N
         val ringBox = FrameLayout(c)
         ringBox.addView(ring, Ui.flp())
         ring.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        val center = Ui.vertical(c, Gravity.CENTER)
+        val center = Access.group(Ui.vertical(c, Gravity.CENTER))
         center.addView(bowl, Ui.lp(Ui.WRAP, Ui.WRAP))
         center.addView(Ui.text(c, tr("dans le bol"), 12f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP))
         ringBox.addView(center, Ui.flp())
         card.addView(ringBox, LinearLayout.LayoutParams(Ui.dp(128), Ui.dp(128)).apply { rightMargin = Ui.dp(18) })
-        val right = Ui.vertical(c)
+        val right = Access.group(Ui.vertical(c))
         right.addView(name)
         right.addView(end, Ui.lp(t = 4))
         right.addView(detail, Ui.lp(t = 6))
@@ -96,6 +97,8 @@ class FinScreen(c: Context, private val actions: LiveActions, private val nav: N
         page.bar(actionBar(c, ok to 1f))
         return page.root
     }
+
+    override fun spoken(s: FinState): String = Access.sentence(s.name, s.end, if (s.hot) tr("Contenu chaud : attention en ouvrant le couvercle.") else "")
 
     override fun bind(s: FinState, old: FinState?) {
         page.header?.set(s.link)

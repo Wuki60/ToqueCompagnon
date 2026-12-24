@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.view.View
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.Navigator
 import app.toque.companion.ui.Screen
@@ -56,9 +57,12 @@ class DiagnosticScreen(c: Context, private val nav: Navigator) : Screen<Diagnost
             c.getSystemService(ClipboardManager::class.java)
                 .setPrimaryClip(ClipData.newPlainText(tr("Diagnostic des alertes"), s.phone + "\n" + s.lines))
             Ui.set(copy.label, tr("Copié"))
+            Access.say(copy, tr("Copié"))
         } catch (_: Exception) {
         }
     }
+
+    override fun spoken(s: DiagnosticState): String = tr("Diagnostic des alertes")
 
     override fun bind(s: DiagnosticState, old: DiagnosticState?) {
         Ui.set(phone, s.phone)

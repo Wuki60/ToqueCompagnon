@@ -64,6 +64,12 @@ par-dessus l'ancienne, sans rien perdre.
   à droite).
 - Le même look que Toque : bleu nuit ou thème clair, les mêmes couleurs d'accent, les mêmes icônes.
 
+### Avec un lecteur d'écran (TalkBack)
+- Chaque bouton, onglet, champ et image a un **nom lu à voix haute**, et les titres permettent de sauter d'une partie à l'autre.
+- L'appli **dit d'elle-même** ce qui compte : l'étape suivante et sa consigne, une pause et sa cause, un message.
+- Une **pesée se suit à l'oreille** : le poids, ce qu'il reste à verser, et le moment où la quantité est atteinte.
+- Les durées et les températures sont lues en toutes lettres (« 12 minutes et 40 secondes »).
+
 ### L'onglet Robot
 - **Renommer ce téléphone** : le nom que le robot affiche dans sa liste et son journal.
 - Un téléphone mis en **lecture seule** par le robot le dit : il suit tout, ne commande rien.
@@ -92,7 +98,7 @@ Le téléphone ne remplace pas le robot, il le complète.
 - Un robot Monsieur Cuisine **Connect** ou **Smart** (en test) avec [Toque](https://github.com/Wuki60/MrCuisineVibeConnect) 0.10.0 ou plus récent
   (Toque 0.13.0 pour renommer le téléphone, Mealie et la lecture seule ; Toque 0.14.0 pour le
   préchauffage de la vapeur et l'extinction totale ; Toque 0.15.0 pour lancer sans bol détecté quand
-  le robot ne l'exige pas).
+  le robot ne l'exige pas ; Toque 0.16.0 pour le filtre « Communauté Lidl »).
   Sur le Smart, l'appli montre aussi ses programmes (Mixer, Sous-vide, Mijoter…).
 - Le téléphone et le robot sur le **même réseau Wi-Fi**. L'appli retrouve le robot toute seule, même
   quand son adresse change (le robot s'annonce sur le Wi-Fi, et le téléphone cherche aussi sur son réseau).

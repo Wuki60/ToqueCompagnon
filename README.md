@@ -61,6 +61,12 @@ anything.
   right).
 - The same look as Toque: midnight blue or light theme, the same accent colours, the same icons.
 
+### With a screen reader (TalkBack)
+- Every button, tab, field and picture has a **spoken name**, and headings let you jump from one section to the next.
+- The app **says by itself** what matters: the next step and its instruction, a pause and its cause, a message.
+- A **weighing can be followed by ear**: the weight, what is left to pour, and the moment the amount is reached.
+- Times and temperatures are read in full ("12 minutes and 40 seconds").
+
 ### Robot tab
 - **Rename this phone**: the name the robot shows in its list and its log.
 - A phone the robot set to **read-only** says so: it follows everything but controls nothing.
@@ -89,7 +95,7 @@ The phone does not replace the robot, it complements it.
 - A Monsieur Cuisine **Connect** or **Smart** (in testing) robot running [Toque](https://github.com/Wuki60/MrCuisineVibeConnect) 0.10.0 or newer
   (Toque 0.13.0 for renaming the phone, Mealie and read-only phones; Toque 0.14.0 for the steaming
   preheat and deep sleep; Toque 0.15.0 to start without a detected bowl when the robot does not
-  require it).
+  require it; Toque 0.16.0 for the "Lidl community" filter).
   On the Smart, the app also shows its programs (Mixer, Sous-vide, Slow cook…).
 - The phone and the robot on the **same Wi-Fi network**. The app finds the robot by itself, even when
   its address changes (the robot announces itself on the Wi-Fi, and the phone also searches its network).

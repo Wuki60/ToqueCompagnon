@@ -3,6 +3,7 @@ package app.toque.companion.ui.screens
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
 import app.toque.companion.ui.LivePage
@@ -78,6 +79,12 @@ class PauseScreen(c: Context, private val actions: LiveActions, private val nav:
         stop = stopButton(c) { actions.stop() }
         page.bar(actionBar(c, onRobot to 2f, stop to 1f))
         return page.root
+    }
+
+    override fun spoken(s: PauseState): String = when (s.cause) {
+        PauseCause.LID -> Access.sentence(tr("En pause"), tr("Couvercle ouvert"), tr("Fermez et verrouillez le couvercle."))
+        PauseCause.BOWL -> Access.sentence(tr("En pause"), tr("Bol retiré"), tr("Remettez le bol et fermez le couvercle."))
+        PauseCause.ROBOT -> Access.sentence(tr("En pause"), s.label, s.reason.ifEmpty { tr("Vérifiez le robot.") })
     }
 
     override fun bind(s: PauseState, old: PauseState?) {

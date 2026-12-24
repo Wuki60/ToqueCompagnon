@@ -19,6 +19,7 @@ import android.widget.FrameLayout
 import android.widget.GridView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.ChipRow
 import app.toque.companion.ui.EmptyState
 import app.toque.companion.ui.Fmt
@@ -144,8 +145,9 @@ class RecettesScreen(c: Context, private val actions: RecipeActions, private val
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            minHeight = Ui.dp(44)
+            minHeight = Ui.dp(Ui.TOUCH)
             Ui.tintField(this)
+            Access.field(this)
             setOnEditorActionListener { v, id, _ ->
                 if (id == EditorInfo.IME_ACTION_SEARCH) {
                     (c.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(v.windowToken, 0)
@@ -221,6 +223,8 @@ class RecettesScreen(c: Context, private val actions: RecipeActions, private val
         requestedAt = total
         actions.loadMore()
     }
+
+    override fun spoken(s: RecettesState): String = tr("Recettes")
 
     override fun bind(s: RecettesState, old: RecettesState?) {
         header.set(s.link)
@@ -312,6 +316,8 @@ class RecettesScreen(c: Context, private val actions: RecipeActions, private val
             thumb.addView(badge, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(8), Ui.dp(8), 0, 0) })
             starBox.addView(star, Ui.flp(Ui.dp(20), Ui.dp(20), Gravity.CENTER))
             starBox.setOnClickListener { id?.let { actions.setFavorite(it, !favorite) } }
+            // « Ajouter aux favoris : Velouté de potimarron » : de quelle recette est cette étoile.
+            Access.button(starBox) { v -> if (v.isClickable) "${v.contentDescription} : ${title.text}" else null }
             // 48 dp au toucher, collé au coin : l'étoile reste à 14 dp du bord comme avant.
             thumb.addView(starBox, Ui.flp(Ui.dp(Ui.TOUCH), Ui.dp(Ui.TOUCH), Gravity.TOP or Gravity.END))
             addView(thumb, LayoutParams(Ui.MATCH, Ui.dp(88)))

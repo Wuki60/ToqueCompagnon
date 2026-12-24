@@ -256,7 +256,7 @@ class Thumbnail(c: Context, private val radius: Float, initialsSize: Float, priv
 
 /** Barre du haut des écrans ouverts par-dessus : retour (44 dp), titre, sous-titre ; l'écran peut ajouter un élément à droite. */
 class BackBar(c: Context, backDescription: String, onBack: () -> Unit) : LinearLayout(c) {
-    val title: TextView = Ui.ellipsize(Ui.text(c, "", 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f), 2)
+    val title: TextView = Access.heading(Ui.ellipsize(Ui.text(c, "", 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f), 2))
     val subtitle: TextView = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2))
 
     init {
@@ -296,6 +296,8 @@ class EmptyState(c: Context, icon: Icon.Kind, buttonLabel: String? = null, onBut
 
     /** [loading] remplace l'icône par une roue ; [withButton] montre le bouton (Réessayer). */
     fun set(title: String, body: String, loading: Boolean = false, withButton: Boolean = false) {
+        // Chargement, liste vide, erreur : dit quand cela change sous les yeux (jamais en construisant l'écran).
+        if (isShown && this.title.text.toString() != title) Access.say(this, if (body.isEmpty()) title else "$title. $body")
         Ui.set(this.title, title)
         Ui.set(this.body, body)
         Ui.show(this.body, body.isNotEmpty())
@@ -310,7 +312,7 @@ class EmptyState(c: Context, icon: Icon.Kind, buttonLabel: String? = null, onBut
  * « Annuler » et le bouton de l'action. Toucher le fond annule.
  */
 class ConfirmSheet(c: Context, title: String, message: String, confirm: String,
-                   confirmStyle: Ui.Style = Ui.Style.DANGER, cancel: String = tr("Annuler"), onConfirm: () -> Unit) : FrameLayout(c) {
+                   confirmStyle: Ui.Style = Ui.Style.DANGER, cancel: String = tr("Annuler"), onConfirm: () -> Unit) : SheetFrame(c) {
     /** Annulé (bouton, fond touché, retour) ; la feuille est déjà cachée. */
     var onCancel: () -> Unit = {}
 
@@ -325,7 +327,9 @@ class ConfirmSheet(c: Context, title: String, message: String, confirm: String,
         card.background = Ui.round(Ui.SURFACE, 28f, Ui.STROKE, 1f)
         card.isClickable = true
         Ui.pad(card, 20, 20, 20, 16)
-        card.addView(Ui.text(c, title, 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f))
+        val heading = Ui.text(c, title, 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)
+        card.addView(heading)
+        named(heading, card)
         card.addView(body, Ui.lp(t = 8))
         val row = Ui.horizontal(c)
         row.addView(Ui.button(c, cancel, Ui.Style.SECONDARY, height = 52) { cancel() }.also { Ui.ellipsize(it.label, 2) }, Ui.lp(0, Ui.WRAP, 1f))
@@ -357,6 +361,8 @@ fun settingRow(c: Context, title: String, detail: String?, trailing: View?, minH
     if (detail != null) col.addView(Ui.text(c, detail, 13f, Ui.TEXT2, lineHeight = 18f), Ui.lp(t = 1))
     row.addView(col, Ui.lp(0, Ui.WRAP, 1f, t = 8, r = 12, b = 8))
     if (trailing != null) row.addView(trailing)
+    // Une ligne sans interrupteur (« Mettre en pause, arrêter : Oui ») se lit d'un coup ; avec un, ses textes ensemble.
+    Access.group(if (trailing == null || !trailing.isClickable) row else col)
     return row
 }
 
@@ -377,6 +383,7 @@ class SegmentTabs(c: Context, labels: List<String>, private val accent: Boolean 
         t.isClickable = true
         t.isFocusable = true
         t.setOnClickListener { onPick(i) }
+        if (accent) Access.choice(t) else Access.tab(t)
         if (accent) {
             Ui.ellipsize(t, 2)
             t.setPadding(Ui.dp(10), Ui.dp(4), Ui.dp(10), Ui.dp(4))
@@ -451,7 +458,7 @@ class IngredientCard(c: Context) : LinearLayout(c) {
         shown = items
         while (rows.size < items.size) {
             val divider = if (rows.isEmpty()) null else Ui.divider(context).also { addView(it) }
-            val root = Ui.horizontal(context)
+            val root = Access.group(Ui.horizontal(context))
             root.minimumHeight = Ui.dp(40)
             val name = Ui.text(context, "", 15f, lineHeight = 20f)
             val quantity = Ui.tabular(Ui.text(context, "", 15f, Ui.TEXT2))
@@ -481,14 +488,19 @@ class IngredientCard(c: Context) : LinearLayout(c) {
 class ValueStepper(c: Context, label: String, minusLabel: String, plusLabel: String, background: Int = Ui.SURFACE, onStep: (Int) -> Unit) {
     val root: LinearLayout = Ui.horizontal(c)
     // Valeur (24 sp) et note (13 sp) dans un seul texte : la note passe à la ligne sans être coupée.
-    private val value = Ui.ellipsize(Ui.tabular(Ui.text(c, "", 13f, Ui.TEXT2)), 3)
+    // Dite après chaque appui sur − ou + ; une durée en préparation (« 01:30 ») en toutes lettres.
+    private val value = Access.label(Ui.ellipsize(Ui.tabular(Ui.text(c, "", 13f, Ui.TEXT2)), 3)) {
+        // « — Sans chauffe » : la note suffit.
+        val s = (it as TextView).text.toString().removePrefix("—").trim()
+        Speak.countdowns(s) ?: s
+    }.apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val minus = Ui.iconButton(c, Icon.Kind.MINUS, minusLabel, style = Ui.Style.OUTLINE) { onStep(-1) }
     private val plus = Ui.iconButton(c, Icon.Kind.PLUS, plusLabel, style = Ui.Style.OUTLINE) { onStep(1) }
 
     init {
         root.background = Ui.round(background, 20f)
         Ui.pad(root, 16, 10, 10, 10)
-        val col = Ui.vertical(c)
+        val col = Access.group(Ui.vertical(c))
         col.addView(Ui.ellipsize(Ui.text(c, label, 12f, Ui.TEXT2)))
         col.addView(value, Ui.lp(t = 2))
         root.addView(col, Ui.lp(0, Ui.WRAP, 1f, r = 10))

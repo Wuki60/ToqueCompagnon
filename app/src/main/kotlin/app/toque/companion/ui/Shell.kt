@@ -81,7 +81,6 @@ class Shell(c: Context) : LinearLayout(c), Navigator {
         setPadding(Ui.dp(16), Ui.dp(12), Ui.dp(16), Ui.dp(12))
         visibility = View.GONE
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
     private val hideNotice = Runnable { noticeView.visibility = View.GONE }
 
@@ -225,6 +224,7 @@ class Shell(c: Context) : LinearLayout(c), Navigator {
         (next.view.parent as? FrameLayout)?.removeView(next.view)
         content.addView(next.view, 0, Ui.flp())
         next.onShow()
+        next.sayTitle()
         onShown?.invoke(current)
     }
 
@@ -361,6 +361,8 @@ class Shell(c: Context) : LinearLayout(c), Navigator {
         removeCallbacks(hideNotice)
         noticeView.text = text
         noticeView.visibility = View.VISIBLE
+        // Dit tout de suite : une zone qui vient de paraître ne se dit pas toute seule.
+        Access.say(noticeView, text)
         postDelayed(hideNotice, durationMs)
     }
 
@@ -417,6 +419,7 @@ class BottomBar(c: Context, private val vertical: Boolean = false, onSelect: (Ta
             root.isFocusable = true
             root.background = Ui.pressable(Ui.round(0, 24f), 24f)
             root.setOnClickListener { onSelect(t) }
+            Access.tab(root)
             if (vertical) addView(root, LayoutParams(Ui.dp(76), Ui.dp(TAB_DP)).apply { bottomMargin = Ui.dp(GAP_DP) })
             else addView(root, LayoutParams(0, Ui.WRAP, 1f))
             items[t] = Item(root, icon, text)

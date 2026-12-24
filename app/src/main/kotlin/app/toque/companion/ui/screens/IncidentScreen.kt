@@ -2,6 +2,7 @@ package app.toque.companion.ui.screens
 
 import android.content.Context
 import android.view.View
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
 import app.toque.companion.ui.LivePage
@@ -59,7 +60,7 @@ class IncidentScreen(c: Context, private val actions: LiveActions, private val n
     override val tab = Tab.LIVE
     private lateinit var page: LivePage
     private val chip = Ui.chip(c, "", Icon.Kind.WARNING, Ui.WARN, Ui.WARN_SOFT, iconSize = 16)
-    private val title = Ui.ellipsize(Ui.text(c, "", 24f, Ui.TEXT, Ui.MEDIUM, lineHeight = 30f), 3)
+    private val title = Access.heading(Ui.ellipsize(Ui.text(c, "", 24f, Ui.TEXT, Ui.MEDIUM, lineHeight = 30f), 3))
     private val message = Ui.text(c, "", 15f, Ui.TEXT, lineHeight = 21f)
     private val note = iconLine(c, Icon.Kind.INFO, "")
     private lateinit var bar: View
@@ -81,6 +82,7 @@ class IncidentScreen(c: Context, private val actions: LiveActions, private val n
         card.addView(message, Ui.lp(t = 10))
         page.body.addView(card, Ui.lp(l = 20, t = 12, r = 20))
         page.body.addView(note, Ui.lp(l = 20, t = 14, r = 20))
+        Access.group(known)
         Ui.pad(known, 20, 16, 20, 16)
         known.addView(knownLabel, Ui.lp())
         known.addView(knownTitle, Ui.lp(t = 10))
@@ -95,6 +97,8 @@ class IncidentScreen(c: Context, private val actions: LiveActions, private val n
         page.bar(bar)
         return page.root
     }
+
+    override fun spoken(s: IncidentState): String = Access.sentence(s.chip, s.title, s.message)
 
     override fun bind(s: IncidentState, old: IncidentState?) {
         page.header?.set(s.link)

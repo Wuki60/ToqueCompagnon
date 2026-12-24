@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
@@ -14,9 +15,11 @@ import app.toque.companion.ui.ProgressLine
 import app.toque.companion.ui.RecipeHeader
 import app.toque.companion.ui.Route
 import app.toque.companion.ui.Screen
+import app.toque.companion.ui.Speak
 import app.toque.companion.ui.StepMarker
 import app.toque.companion.ui.StepStatus
 import app.toque.companion.ui.Tab
+import app.toque.companion.ui.Teller
 import app.toque.companion.ui.Ui
 import app.toque.companion.ui.iconLine
 import app.toque.companion.ui.mixed
@@ -48,7 +51,9 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
     private lateinit var page: LivePage
     private lateinit var header: RecipeHeader
     private val instruction = Ui.text(c, "", 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 26f)
-    private val weight = Ui.tabular(Ui.text(c, "", 64f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1.5f / 64f })
+    private val weight = Access.label(Ui.tabular(Ui.text(c, "", 64f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1.5f / 64f })) {
+        Speak.gramsOf((it as TextView).text)
+    }
     private val left = Ui.tabular(Ui.text(c, "", 15f, Ui.TEXT2))
     private val bar = ProgressLine(c)
     private val target = Ui.tabular(Ui.text(c, "", 12f, Ui.TEXT2))
@@ -69,14 +74,17 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
         val card = Ui.card(c, 28f)
         Ui.pad(card, 20, 20, 20, 20)
         card.addView(instruction)
-        val row = Ui.baselineRow(c)
+        val row = Access.group(Ui.baselineRow(c))
+        teller = Teller(row)
         row.addView(weight)
-        row.addView(Ui.text(c, tr("g"), 24f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP, l = 6))
+        row.addView(Ui.text(c, tr("g"), 24f, Ui.TEXT2).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, Ui.lp(Ui.WRAP, Ui.WRAP, l = 6))
         row.addView(Ui.spacer(c, weight = 1f))
         row.addView(left, Ui.lp(Ui.WRAP, Ui.WRAP, l = 8))
         card.addView(row, Ui.lp(t = 14))
         card.addView(bar, Ui.lp(Ui.MATCH, Ui.dp(10), t = 14))
         val scale = Ui.horizontal(c)
+        // Les bornes de la barre : « encore 128 g » le dit déjà.
+        scale.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         scale.addView(Ui.text(c, "0", 12f, Ui.TEXT2), Ui.lp(0, Ui.WRAP, 1f))
         scale.addView(target)
         card.addView(scale, Ui.lp(t = 6))
@@ -90,7 +98,7 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
         page.body.addView(itemsCard, Ui.lp(l = 20, t = 12, r = 20))
 
         Ui.pad(nextCard, 16, 14, 16, 14)
-        val head = Ui.horizontal(c)
+        val head = Access.group(Ui.horizontal(c))
         head.addView(nextTitle, Ui.lp(0, Ui.WRAP, 1f, r = 8))
         head.addView(nextSettings)
         nextCard.addView(head)
@@ -99,8 +107,34 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
         return page.root
     }
 
+    override fun spoken(s: PeseeState): String =
+        Access.sentence(tr("Recette · étape %d sur %d", s.stepIndex + 1, s.stepCount), tr("Le robot vous attend"), s.instruction)
+
+    /** Le poids pendant la pesée, dit sans regarder l'écran : « 372 grammes, encore 128 g ». */
+    private lateinit var teller: Teller
+    private var toldG = 0
+
+    private fun tellWeight(s: PeseeState, old: PeseeState?) {
+        val rest = s.targetG - s.weightG
+        val text = Access.sentence(Speak.grams(s.weightG), if (rest >= 0) tr("encore %d g", rest) else tr("%d g de trop", -rest))
+        val same = old != null && old.stepIndex == s.stepIndex && old.instruction == s.instruction && old.targetG == s.targetG
+        when {
+            // Nouvel ingrédient : l'écran dit déjà la consigne.
+            !same -> teller.known(text)
+            s.targetG > 0 && s.weightG >= s.targetG && old!!.weightG < old.targetG ->
+                teller.tell(Access.sentence(tr("Quantité atteinte"), text), atOnce = true)
+            // La balance qui frémit d'un gramme ne se dit pas.
+            Math.abs(s.weightG - toldG) >= TELL_G -> teller.tell(text)
+            else -> return
+        }
+        toldG = s.weightG
+    }
+
+    override fun onHide() = teller.stop()
+
     override fun bind(s: PeseeState, old: PeseeState?) {
         page.header?.set(s.link)
+        tellWeight(s, old)
         header.set(s.recipe, s.stepIndex, s.stepCount, paused = false)
         Ui.set(instruction, s.instruction)
         Ui.set(weight, "${s.weightG}")
@@ -130,6 +164,11 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
         }
     }
 
+    private companion object {
+        /** Écart de poids à partir duquel il se redit (g). */
+        const val TELL_G = 2
+    }
+
     private class ItemRow(c: Context) {
         val divider = Ui.divider(c)
         val root: LinearLayout = Ui.horizontal(c)
@@ -138,6 +177,7 @@ class PeseeScreen(c: Context, private val actions: LiveActions, private val nav:
         private val value: TextView = Ui.tabular(Ui.text(c, "", 15f))
 
         init {
+            Access.group(root)
             root.minimumHeight = Ui.dp(44)
             root.addView(marker, LinearLayout.LayoutParams(Ui.dp(22), Ui.dp(22)).apply { rightMargin = Ui.dp(12) })
             root.addView(name, Ui.lp(0, Ui.WRAP, 1f, t = 6, r = 12, b = 6))

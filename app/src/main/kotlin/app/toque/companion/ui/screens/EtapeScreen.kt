@@ -8,6 +8,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.ChipRow
 import app.toque.companion.ui.ConfirmSheet
@@ -17,6 +18,7 @@ import app.toque.companion.ui.Navigator
 import app.toque.companion.ui.Screen
 import app.toque.companion.ui.SettingActions
 import app.toque.companion.ui.SegmentTabs
+import app.toque.companion.ui.SheetFrame
 import app.toque.companion.ui.Tab
 import app.toque.companion.ui.Ui
 import app.toque.companion.ui.ValueStepper
@@ -112,6 +114,7 @@ class EtapeScreen(c: Context, private val actions: EditActions, private val nav:
         column.addView(Ui.overline(c, tr("Ce qu'il faut faire")))
         text = editField(c, tr("Ex. : Ajouter les oignons et mixer."), multiLine = true)
         text.contentDescription = tr("Ce qu'il faut faire")
+        Access.field(text)
         onTyped(text, { binding }) { actions.setStepText(it) }
         column.addView(text, Ui.lp(t = 6))
 
@@ -120,10 +123,11 @@ class EtapeScreen(c: Context, private val actions: EditActions, private val nav:
         grams = editField(c, "0", number = true)
         grams.imeOptions = EditorInfo.IME_ACTION_DONE
         grams.contentDescription = tr("Grammes à peser")
+        Access.field(grams)
         grams.setOnEditorActionListener { v, _, _ -> hideKeyboard(v); v.clearFocus(); true }
         onTyped(grams, { binding }) { actions.setStepGrams(it.trim().toIntOrNull() ?: 0) }
         row.addView(grams, LinearLayout.LayoutParams(Ui.dp(140), Ui.WRAP))
-        row.addView(Ui.text(c, "g", 17f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP, l = 10))
+        row.addView(Ui.text(c, "g", 17f, Ui.TEXT2).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, Ui.lp(Ui.WRAP, Ui.WRAP, l = 10))
         column.addView(row, Ui.lp(t = 6))
         column.addView(Ui.text(c, tr("La balance s'affiche à cette étape et sonne une fois le poids atteint."), 14f, Ui.TEXT2, lineHeight = 19f),
             Ui.lp(t = 6))
@@ -137,6 +141,7 @@ class EtapeScreen(c: Context, private val actions: EditActions, private val nav:
         machineBox.addView(machine, Ui.lp(t = 6))
         machineBox.addView(machineNote, Ui.lp(t = 4))
         machineBox.setOnClickListener { hideKeyboard(it); actions.openSetting() }
+        Access.group(machineBox)
         column.addView(machineBox, Ui.lp(t = 18))
 
         remove = Ui.button(c, tr("Supprimer l'étape"), Ui.Style.GHOST, Icon.Kind.TRASH, height = 44, textSize = 15f, iconSize = 18) {
@@ -183,6 +188,8 @@ class EtapeScreen(c: Context, private val actions: EditActions, private val nav:
     /** Texte en cours d'écriture : ses couleurs attendent la fermeture de l'écran (voir EditeurScreen). */
     override val keepsWork: Boolean get() = true
 
+    override fun spoken(s: EtapeState): String = tr("Étape %d", s.number)
+
     override fun bind(s: EtapeState, old: EtapeState?) {
         Ui.set(bar.title, tr("Étape %d", s.number))
         Ui.show(bar.subtitle, false)
@@ -193,6 +200,7 @@ class EtapeScreen(c: Context, private val actions: EditActions, private val nav:
         binding = false
         Ui.show(refusedBox, s.refused != null)
         if (s.refused != null) Ui.set(refused, s.refused)
+        if (s.refused != null && s.refused != old?.refused) Access.say(refused, s.refused)
 
         Ui.show(machineBox, s.editable || s.machine != null)
         Ui.set(machine, s.machine ?: tr("Aucun réglage"))
@@ -257,7 +265,7 @@ private class SheetCard(c: Context, val head: View, val middle: ScrollView, val 
 }
 
 /** La feuille « Réglage du robot » d'une étape, posée sur l'écran Étape. Toucher le fond la ferme sans rien changer. */
-internal class SettingSheetView(c: Context, private val actions: SettingActions) : FrameLayout(c) {
+internal class SettingSheetView(c: Context, private val actions: SettingActions) : SheetFrame(c) {
     private val title = Ui.text(c, tr("Réglage du robot"), 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)
     // Les genres sur une ligne qui défile (onze sur le Smart) : les crans restent sous les yeux, même sur un petit téléphone.
     private val chips = ChipRow<String>(c) { actions.pickSetting(it) }
@@ -270,6 +278,7 @@ internal class SettingSheetView(c: Context, private val actions: SettingActions)
     )
     private val direction = SegmentTabs(c, listOf(tr("Sens normal"), tr("Inverse")), accent = true) { actions.setSettingReverse(it == 1) }
     private val accessory = SegmentTabs(c, listOf(tr("Lame"), tr("Fouet")), accent = true) { actions.setSettingWhisk(it == 1) }
+    /** Correction faite toute seule (« Ramenée à 90 °C… ») : dite quand elle change. */
     private val message = Ui.text(c, "", 14f, Ui.WARN, lineHeight = 19f)
     private val hint = Ui.text(c, "", 14f, Ui.TEXT2, lineHeight = 19f)
     private val confirmBox = Ui.horizontal(c, Gravity.TOP)
@@ -316,6 +325,7 @@ internal class SettingSheetView(c: Context, private val actions: SettingActions)
         val card = SheetCard(c, head, middle, foot)
         card.background = Ui.round(Ui.SURFACE, 28f, Ui.STROKE, 1f)
         card.isClickable = true
+        named(title, card)
         Ui.pad(card, 20, 18, 20, 14)
         addView(card, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM).apply { setMargins(Ui.dp(12), Ui.dp(24), Ui.dp(12), Ui.dp(12)) })
         visibility = View.GONE
@@ -348,6 +358,7 @@ internal class SettingSheetView(c: Context, private val actions: SettingActions)
         }
         Ui.show(accessory, s.whisk >= 0)
         if (s.whisk >= 0) accessory.select(s.whisk)
+        if (was && s.message.isNotEmpty() && message.text.toString() != s.message) Access.say(this, s.message)
         Ui.show(message, s.message.isNotEmpty())
         Ui.set(message, s.message)
         Ui.show(hint, s.hint.isNotEmpty())

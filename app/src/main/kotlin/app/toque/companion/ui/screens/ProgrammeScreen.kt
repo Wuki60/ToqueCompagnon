@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.IconBadge
@@ -91,9 +92,9 @@ class ProgrammeScreen(c: Context, private val actions: LiveActions, private val 
     private lateinit var page: LivePage
     private val started = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2))
     private val ring = Ring(c, 10f)
-    private val bowl = Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT))
-    private val name = Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f))
-    private val time = Ui.tabular(Ui.text(c, "", 44f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1f / 44f })
+    private val bowl = Access.measure(Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT)))
+    private val name = Access.heading(Ui.ellipsize(Ui.text(c, "", 22f, Ui.TEXT, Ui.MEDIUM, lineHeight = 28f)))
+    private val time = Access.measure(Ui.tabular(Ui.text(c, "", 44f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1f / 44f }))
     private val timeSub = Ui.text(c, "", 13f, Ui.TEXT2)
     private val tags = Ui.horizontal(c)
     private val hint = Ui.text(c, "", 13f, Ui.TEXT2).apply { gravity = Gravity.END }
@@ -116,12 +117,12 @@ class ProgrammeScreen(c: Context, private val actions: LiveActions, private val 
         val ringBox = FrameLayout(c)
         ringBox.addView(ring, Ui.flp())
         ring.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        val center = Ui.vertical(c, Gravity.CENTER)
+        val center = Access.group(Ui.vertical(c, Gravity.CENTER))
         center.addView(bowl, Ui.lp(Ui.WRAP, Ui.WRAP))
         center.addView(Ui.text(c, tr("dans le bol"), 12f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP))
         ringBox.addView(center, Ui.flp())
         head.addView(ringBox, LinearLayout.LayoutParams(Ui.dp(128), Ui.dp(128)).apply { rightMargin = Ui.dp(18) })
-        val right = Ui.vertical(c)
+        val right = Access.group(Ui.vertical(c))
         right.addView(name)
         right.addView(time, Ui.lp(t = 2))
         right.addView(timeSub, Ui.lp(t = 2))
@@ -147,6 +148,8 @@ class ProgrammeScreen(c: Context, private val actions: LiveActions, private val 
         page.bar(actionBar(c, pause to 2f, stop to 1f))
         return page.root
     }
+
+    override fun spoken(s: ProgrammeState): String = Access.sentence(tr("Programme"), s.name, if (s.preheating) tr("préchauffage en cours") else "")
 
     override fun bind(s: ProgrammeState, old: ProgrammeState?) {
         page.header?.set(s.link)
@@ -194,6 +197,7 @@ class ProgrammeScreen(c: Context, private val actions: LiveActions, private val 
         private val running = Ui.chip(c, tr("En cours"), color = Ui.TEXT, bg = Ui.ACCENT_SOFT, size = 12f, height = 26, padH = 10)
 
         init {
+            Access.group(root)
             root.minimumHeight = Ui.dp(60)
             root.addView(badge, LinearLayout.LayoutParams(Ui.dp(36), Ui.dp(36)).apply { rightMargin = Ui.dp(12) })
             val col = Ui.vertical(c)

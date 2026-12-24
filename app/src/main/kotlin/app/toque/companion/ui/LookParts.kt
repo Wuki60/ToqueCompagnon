@@ -29,6 +29,11 @@ class Swatch(c: Context, color: Int, private val sizeDp: Int = 36) : View(c) {
     var chosen = false
         set(v) { if (v != field) { field = v; isSelected = v; invalidate() } }
 
+    init {
+        // « Couleur 3, jaune », et si c'est celle qui est choisie.
+        Access.choice(this) { v -> v.contentDescription?.let { "$it, ${Access.colourName((v as Swatch).color)}" } }
+    }
+
     /** Taille propre : celle de ses paramètres, sinon la pastille et sa marge (un parent qui ne la borne pas). */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val lp = layoutParams
@@ -67,7 +72,7 @@ class Swatch(c: Context, color: Int, private val sizeDp: Int = 36) : View(c) {
  * pastille de couleur ou une icône, un texte, et un interrupteur quand il y a un choix à faire.
  */
 class ChoiceSheet(c: Context, title: String, body: String, rows: List<Row>, yes: String, no: String,
-                  private val onAnswer: (yes: Boolean, picked: List<Boolean>) -> Unit) : FrameLayout(c) {
+                  private val onAnswer: (yes: Boolean, picked: List<Boolean>) -> Unit) : SheetFrame(c) {
     /** [swatch] : couleur montrée ; [switchable] : un interrupteur, allumé au départ. */
     class Row(val text: String, val swatch: Int? = null, val icon: Icon.Kind? = null, val switchable: Boolean = false)
 
@@ -81,7 +86,9 @@ class ChoiceSheet(c: Context, title: String, body: String, rows: List<Row>, yes:
         card.background = Ui.round(Ui.SURFACE, 28f, Ui.STROKE, 1f)
         card.isClickable = true
         Ui.pad(card, 20, 20, 20, 16)
-        card.addView(Ui.text(c, title, 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f))
+        val heading = Ui.text(c, title, 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)
+        card.addView(heading)
+        named(heading, card)
         if (body.isNotEmpty()) card.addView(Ui.text(c, body, 15f, Ui.TEXT2, lineHeight = 21f), Ui.lp(t = 8))
         for (r in rows) {
             val row = Ui.horizontal(c)

@@ -2,6 +2,7 @@ package app.toque.companion.ui.screens
 
 import android.content.Context
 import android.view.View
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
 import app.toque.companion.ui.LivePage
@@ -64,6 +65,8 @@ class RepriseScreen(c: Context, private val actions: LiveActions, private val na
         page.bar(actionBar(c, resume to 2f, stop to 1f))
         return page.root
     }
+
+    override fun spoken(s: RepriseState): String = Access.sentence(tr("En pause"), s.pausedBy ?: tr("Pause depuis ce téléphone"))
 
     override fun bind(s: RepriseState, old: RepriseState?) {
         page.header?.set(s.link)

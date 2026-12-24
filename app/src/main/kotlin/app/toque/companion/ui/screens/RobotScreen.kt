@@ -11,10 +11,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.toque.companion.flows.AppearanceFlow
 import app.toque.companion.flows.LookState
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.ChoiceSheet
 import app.toque.companion.ui.ColourWheelView
 import app.toque.companion.ui.ConfirmSheet
 import app.toque.companion.ui.FlowRow
+import app.toque.companion.ui.SheetFrame
 import app.toque.companion.ui.Swatch
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.Link
@@ -196,7 +198,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         }
         // Lancement d'une cuisson manuelle : réglé sur le robot (Réglages › Téléphone › Lancer depuis le téléphone).
         rules.addView(Ui.divider(c))
-        val manualRow = Ui.horizontal(c)
+        val manualRow = Access.group(Ui.horizontal(c))
         manualRow.minimumHeight = Ui.dp(60)
         val manualCol = Ui.vertical(c)
         manualCol.addView(Ui.text(c, tr("Lancer une cuisson manuelle"), 15f, lineHeight = 20f))
@@ -265,6 +267,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         idle.minimumHeight = Ui.dp(56)
         idle.isClickable = true
         idle.setOnClickListener { actions.idleNoticeSettings() }
+        Access.button(idle)
         val idleCol = Ui.vertical(c)
         idleCol.addView(Ui.text(c, tr("Notification au repos"), 15f, lineHeight = 20f))
         idleCol.addView(idleDetail, Ui.lp(t = 1))
@@ -374,6 +377,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         diag.minimumHeight = Ui.dp(Ui.TOUCH)
         diag.isClickable = true
         diag.setOnClickListener { nav.open(Route.DIAGNOSTIC) }
+        Access.button(diag)
         diag.addView(Ui.ellipsize(Ui.text(c, tr("Diagnostic des alertes"), 14f, Ui.TEXT2)), Ui.lp(0, Ui.WRAP, 1f))
         diag.addView(Icon(c, Icon.Kind.CHEVRON, Ui.TEXT3), LinearLayout.LayoutParams(Ui.dp(18), Ui.dp(18)))
         column.addView(diag, Ui.lp(l = 20, t = 14, r = 20))
@@ -415,6 +419,8 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
         ruleMarks += yes to no
         return box
     }
+
+    override fun spoken(s: RobotState): String = tr("Robot")
 
     override fun bind(s: RobotState, old: RobotState?) {
         header.set(s.link)
@@ -560,7 +566,7 @@ class RobotScreen(c: Context, private val actions: RobotActions, private val nav
  * [ConfirmSheet], avec un champ d'une ligne de [PairingManager.MAX_LABEL] caractères, le nom donné prérempli
  * et le nom par défaut en indication. Le robot nettoie ce qui part ; vide : il reprend le nom par défaut.
  */
-class RenameSheet(c: Context, private val onSave: (String) -> Unit) : FrameLayout(c) {
+class RenameSheet(c: Context, private val onSave: (String) -> Unit) : SheetFrame(c) {
     val field: EditText = editField(c, "")
     private val hint = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
 
@@ -572,13 +578,16 @@ class RenameSheet(c: Context, private val onSave: (String) -> Unit) : FrameLayou
         card.background = Ui.round(Ui.SURFACE, 28f, Ui.STROKE, 1f)
         card.isClickable = true
         Ui.pad(card, 20, 20, 20, 16)
-        card.addView(Ui.text(c, tr("Renommer ce téléphone"), 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f))
+        val heading = Ui.text(c, tr("Renommer ce téléphone"), 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)
+        card.addView(heading)
+        named(heading, card)
         card.addView(Ui.text(c, tr("Le nom que le robot donne à ce téléphone, dans sa liste et dans son journal."), 15f, Ui.TEXT2, lineHeight = 21f),
             Ui.lp(t = 8))
         // Sur une ligne, au plus ce que le robot garde ; la touche Terminé enregistre.
         field.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(PairingManager.MAX_LABEL))
         field.imeOptions = EditorInfo.IME_ACTION_DONE
         field.contentDescription = tr("Nom du téléphone")
+        Access.field(field)
         field.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { save(); true } else false
         }

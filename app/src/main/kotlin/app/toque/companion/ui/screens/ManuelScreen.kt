@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.Fmt
 import app.toque.companion.ui.Icon
 import app.toque.companion.ui.LiveActions
@@ -69,8 +70,8 @@ class ManuelScreen(c: Context, private val actions: LiveActions, private val nav
     private lateinit var page: LivePage
     private val started = Ui.ellipsize(Ui.text(c, "", 13f, Ui.TEXT2))
     private val ring = Ring(c, 10f)
-    private val bowl = Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT))
-    private val time = Ui.tabular(Ui.text(c, "", 48f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1f / 48f })
+    private val bowl = Access.measure(Ui.tabular(Ui.text(c, "", 34f, Ui.ACCENT_INK, Ui.LIGHT)))
+    private val time = Access.measure(Ui.tabular(Ui.text(c, "", 48f, Ui.TEXT, Ui.LIGHT).apply { letterSpacing = -1f / 48f }))
     private val timeSub = Ui.text(c, "", 13f, Ui.TEXT2)
     private val duration = ValueStepper(c, tr("Durée"), tr("Moins de temps"), tr("Plus de temps")) { actions.stepDuration(it) }
     private val temp = ValueStepper(c, tr("Température"), tr("Baisser la température"), tr("Monter la température")) { actions.adjustTemp(it) }
@@ -84,6 +85,7 @@ class ManuelScreen(c: Context, private val actions: LiveActions, private val nav
     private lateinit var liveNote: View
     private val lid = Ui.ellipsize(Ui.text(c, "", 15f, Ui.TEXT))
     private val bowlState = Ui.ellipsize(Ui.text(c, "", 15f, Ui.TEXT))
+    /** Ce qui s'oppose au lancement : dit quand cela change (« Fermez le couvercle »). */
     private val hint = Ui.text(c, "", 13f, Ui.TEXT2, lineHeight = 18f)
 
     override fun build(): View {
@@ -103,12 +105,12 @@ class ManuelScreen(c: Context, private val actions: LiveActions, private val nav
         val ringBox = FrameLayout(c)
         ringBox.addView(ring, Ui.flp())
         ring.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        val center = Ui.vertical(c, Gravity.CENTER)
+        val center = Access.group(Ui.vertical(c, Gravity.CENTER))
         center.addView(bowl, Ui.lp(Ui.WRAP, Ui.WRAP))
         center.addView(Ui.text(c, tr("dans le bol"), 12f, Ui.TEXT2), Ui.lp(Ui.WRAP, Ui.WRAP))
         ringBox.addView(center, Ui.flp())
         card.addView(ringBox, LinearLayout.LayoutParams(Ui.dp(128), Ui.dp(128)).apply { rightMargin = Ui.dp(18) })
-        val right = Ui.vertical(c)
+        val right = Access.group(Ui.vertical(c))
         right.addView(time)
         right.addView(timeSub, Ui.lp(t = 2))
         // Préparation : l'état du couvercle et du bol à la place du temps restant.
@@ -138,6 +140,9 @@ class ManuelScreen(c: Context, private val actions: LiveActions, private val nav
         page.bar(actionBar(c, pause to 2f, stop to 1f, start to 1f))
         return page.root
     }
+
+    override fun spoken(s: ManuelState): String =
+        Access.sentence(tr("Cuisson manuelle"), if (s.preparing) "" else tr("En cours"))
 
     override fun bind(s: ManuelState, old: ManuelState?) {
         page.header?.set(s.link)
@@ -181,6 +186,7 @@ class ManuelScreen(c: Context, private val actions: LiveActions, private val nav
             Ui.setColor(lid, if (s.lidClosed) Ui.TEXT else Ui.WARN)
             Ui.set(bowlState, if (s.bowlInPlace) tr("Bol en place") else tr("Bol retiré"))
             Ui.setColor(bowlState, if (s.bowlInPlace) Ui.TEXT else Ui.WARN)
+            if (old?.preparing == true && s.hint != old.hint) Access.say(hint, s.hint)
             Ui.set(hint, s.hint)
             Ui.setColor(hint, if (s.hintWarn) Ui.WARN else Ui.TEXT2)
             Ui.setButtonEnabled(start, s.canStart)

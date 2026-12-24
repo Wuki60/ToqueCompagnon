@@ -5,12 +5,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -65,7 +67,7 @@ class ColourWheelView(c: Context) : View(c) {
     private fun set(c: Int, notify: Boolean) {
         val changed = c != color
         color = c
-        contentDescription = tr("Roue des couleurs") + " " + AppearanceFlow.hexOf(c)
+        contentDescription = tr("Roue des couleurs") + " " + AppearanceFlow.hexOf(c) + ", " + Access.colourName(c)
         invalidate()
         if (notify && changed) onPick?.invoke(c)
     }
@@ -156,6 +158,30 @@ class ColourWheelView(c: Context) : View(c) {
         return true
     }
 
+    /**
+     * Lecteur d'écran : la roue se règle comme un curseur (glisser vers le haut ou le bas, ou les boutons du volume),
+     * une teinte plus loin à chaque fois.
+     */
+    override fun getAccessibilityClassName(): CharSequence = android.widget.SeekBar::class.java.name
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val step = when (action) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
+        // Une couleur presque grise n'a pas de teinte à faire tourner : elle devient vive.
+        pick(hue + step * HUE_STEP, if (intensity < 0.3) 1.0 else intensity)
+        Access.say(this, Access.colourName(color))
+        return true
+    }
+
     /** Fin d'un glissé : comptée comme un toucher (lecteurs d'écran). */
     override fun performClick(): Boolean = super.performClick()
 
@@ -221,6 +247,8 @@ class ColourWheelView(c: Context) : View(c) {
     companion object {
         /** Poignée (dp) : plus large que le doigt. */
         const val HANDLE = 44
+        /** Un cran du lecteur d'écran : un douzième de tour. */
+        const val HUE_STEP = 30.0
         /** Anneau le plus grand (dp). */
         const val MAX_RING = 300
     }
@@ -232,7 +260,7 @@ class ColourWheelView(c: Context) : View(c) {
  * barre), les dix couleurs du robot en raccourcis, « Annuler » et « Appliquer ». Rien ne change avant
  * « Appliquer » ([onApply]).
  */
-class WheelSheet(c: Context, private val onApply: (Int) -> Unit) : FrameLayout(c) {
+class WheelSheet(c: Context, private val onApply: (Int) -> Unit) : SheetFrame(c) {
     val wheel = ColourWheelView(c)
     private val badgeFill = GradientDrawable()
     private val badgeIcon = Icon(c, Icon.Kind.BOOK, 0)
@@ -254,13 +282,17 @@ class WheelSheet(c: Context, private val onApply: (Int) -> Unit) : FrameLayout(c
         card.background = Ui.round(Ui.SURFACE, 28f, Ui.STROKE, 1f)
         card.isClickable = true
         Ui.pad(card, 20, 18, 20, 16)
-        card.addView(Ui.text(c, tr("Roue des couleurs"), 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f))
+        val heading = Ui.text(c, tr("Roue des couleurs"), 20f, Ui.TEXT, Ui.MEDIUM, lineHeight = 25f)
+        card.addView(heading)
+        named(heading, card)
         card.addView(Ui.text(c, tr("Faites glisser la poignée sur l'anneau."), 14f, Ui.TEXT2, lineHeight = 19f), Ui.lp(t = 4))
         wheel.onPick = { paint(it) }
         card.addView(wheel, Ui.lp(Ui.MATCH, Ui.WRAP, t = 6))
 
         // Aperçu : la pastille d'une tuile du robot, puis bouton, puce, texte et barre.
         val preview = Ui.horizontal(c)
+        // Un exemple à regarder : rien à lire ni à toucher.
+        preview.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val badge = FrameLayout(c)
         badgeFill.cornerRadius = Ui.dpf(24f)
         badge.background = badgeFill

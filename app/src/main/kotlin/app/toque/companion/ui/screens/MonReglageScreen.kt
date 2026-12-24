@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.EmptyState
 import app.toque.companion.ui.Icon
@@ -93,6 +94,7 @@ class MonReglageScreen(c: Context, private val actions: OwnStepActions, private 
         machineBox.addView(machine, Ui.lp(t = 6))
         machineBox.addView(machineNote, Ui.lp(t = 4))
         machineBox.setOnClickListener { actions.openSetting() }
+        Access.group(machineBox)
         body.addView(machineBox, Ui.lp(t = 18))
         body.addView(recipeLine, Ui.lp(t = 10))
 
@@ -120,6 +122,8 @@ class MonReglageScreen(c: Context, private val actions: OwnStepActions, private 
         return true
     }
 
+    override fun spoken(s: MonReglageState): String = Access.sentence(tr("Étape %d", s.number), s.recipe)
+
     override fun bind(s: MonReglageState, old: MonReglageState?) {
         Ui.set(bar.title, tr("Étape %d", s.number))
         Ui.set(bar.subtitle, s.recipe)
@@ -133,6 +137,7 @@ class MonReglageScreen(c: Context, private val actions: OwnStepActions, private 
         }
         Ui.show(refusedBox, s.refused != null)
         if (s.refused != null) Ui.set(refused, s.refused)
+        if (s.refused != null && s.refused != old?.refused) Access.say(refused, s.refused)
         Ui.set(text, s.text.ifBlank { "—" })
 
         Ui.set(machine, s.machine ?: tr("Aucun réglage"))

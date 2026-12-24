@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.toque.companion.ui.Access
 import app.toque.companion.ui.BackBar
 import app.toque.companion.ui.ConfirmSheet
 import app.toque.companion.ui.EditActions
@@ -85,7 +86,7 @@ internal fun editField(c: Context, hint: String, multiLine: Boolean = false, num
     typeface = Ui.REGULAR
     background = Ui.round(Ui.SURFACE, 16f, Ui.STROKE, 1f)
     setPadding(Ui.dp(14), Ui.dp(12), Ui.dp(14), Ui.dp(12))
-    minHeight = Ui.dp(Ui.TOUCH)
+    minimumHeight = Ui.dp(Ui.TOUCH) // pas minHeight : setSingleLine l'efface
     Ui.tintField(this)
     if (multiLine) {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -117,7 +118,11 @@ internal fun hideKeyboard(v: View) {
 internal class Stepper(c: Context, minusLabel: String, plusLabel: String, onMinus: () -> Unit, onPlus: () -> Unit) : LinearLayout(c) {
     val minus: View = Ui.iconButton(c, Icon.Kind.MINUS, minusLabel, visible = 44, iconSize = 20, style = Ui.Style.SECONDARY) { onMinus() }
     val plus: View = Ui.iconButton(c, Icon.Kind.PLUS, plusLabel, visible = 44, iconSize = 20, style = Ui.Style.SECONDARY) { onPlus() }
-    val value: TextView = Ui.tabular(Ui.text(c, "", 17f, Ui.TEXT, Ui.MEDIUM)).apply { gravity = Gravity.CENTER }
+    // Dite après chaque appui sur − ou +.
+    val value: TextView = Ui.tabular(Ui.text(c, "", 17f, Ui.TEXT, Ui.MEDIUM)).apply {
+        gravity = Gravity.CENTER
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+    }
 
     init {
         orientation = HORIZONTAL
@@ -241,6 +246,7 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
         titleField = editField(c, tr("Ex. : Soupe de potiron"))
         titleField.imeOptions = EditorInfo.IME_ACTION_DONE
         titleField.contentDescription = tr("Titre")
+        Access.field(titleField)
         titleField.setOnEditorActionListener { v, _, _ -> hideKeyboard(v); v.clearFocus(); true }
         onTyped(titleField, { binding }) { actions.setTitle(it) }
         form.addView(titleField, Ui.lp(t = 6))
@@ -281,7 +287,9 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
         }.also { Ui.ellipsize(it.label, 2) }, Ui.lp(Ui.WRAP, Ui.WRAP, t = 10))
     }
 
-    private fun block(title: String, v: View): View {
+    private fun block(title: String, v: Stepper): View {
+        // « Personnes, 4 » : le nombre se lit, et se redit après un appui, avec ce qu'il compte.
+        Access.label(v.value) { title + ", " + (it as TextView).text }
         val b = Ui.vertical(c)
         b.addView(label(title))
         b.addView(v, Ui.lp(Ui.WRAP, Ui.WRAP, t = 6))
@@ -331,6 +339,8 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
         focusedSeq = (old as EditeurScreen).focusedSeq
     }
 
+    override fun spoken(s: EditeurState): String = s.heading
+
     override fun bind(s: EditeurState, old: EditeurState?) {
         Ui.set(bar.title, s.heading)
         Ui.set(bar.subtitle, s.title.trim())
@@ -341,6 +351,7 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
         if (b != null) {
             Ui.set(bannerTitle, b.title)
             Ui.set(bannerText, b.text)
+            if (b != old?.banner) Access.say(bannerBox, Access.sentence(b.title, b.text))
             bannerIcon.set(if (b.kind == EditBanner.Kind.OFFLINE) Icon.Kind.INFO else Icon.Kind.WARNING)
             Ui.show(staleRow, b.kind == EditBanner.Kind.STALE)
         }
@@ -384,6 +395,7 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
                 else -> metaProblem
             }
             scroll.post { scroll.smoothScrollTo(0, maxOf(0, target.top - Ui.dp(40))) }
+            Access.say(target, s.problemText.orEmpty())
         }
         if (s.banner != null && s.banner != old?.banner && s.problemField == null) scroll.post { scroll.smoothScrollTo(0, 0) }
     }
@@ -429,6 +441,7 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
             val row = Ui.horizontal(c)
             field.imeOptions = EditorInfo.IME_ACTION_NEXT
             field.contentDescription = tr("Ingrédient %d", index + 1)
+            Access.field(field)
             // « Suivant » : la ligne suivante, ou une nouvelle ligne après la dernière.
             field.setOnEditorActionListener { _, action, _ ->
                 if (action != EditorInfo.IME_ACTION_NEXT) return@setOnEditorActionListener false
@@ -438,9 +451,10 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
             }
             onTyped(field, { binding }) { actions.setIngredient(index, it) }
             row.addView(field, Ui.lp(0, Ui.WRAP, 1f))
-            row.addView(Ui.iconButton(c, Icon.Kind.CLOSE, tr("Retirer"), visible = 44, iconSize = 18, style = Ui.Style.OUTLINE) {
+            // Lu avec sa ligne : « Retirer 500 g de farine ».
+            row.addView(Access.button(Ui.iconButton(c, Icon.Kind.CLOSE, tr("Retirer"), visible = 44, iconSize = 18, style = Ui.Style.OUTLINE) {
                 actions.removeIngredient(index)
-            }, LinearLayout.LayoutParams(Ui.dp(Ui.TOUCH), Ui.dp(Ui.TOUCH)).apply { leftMargin = Ui.dp(6) })
+            }) { field.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { tr("Retirer %s", it) } }, LinearLayout.LayoutParams(Ui.dp(Ui.TOUCH), Ui.dp(Ui.TOUCH)).apply { leftMargin = Ui.dp(6) })
             root.addView(row)
         }
 
@@ -460,8 +474,14 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
         private val machine = Ui.text(c, "", 13f, Ui.ACCENT_INK, Ui.MEDIUM, lineHeight = 18f)
         private val machineNote = Ui.text(c, "", 12f, Ui.TEXT2, lineHeight = 17f)
         private val refused = Ui.text(c, "", 13f, Ui.WARN, lineHeight = 18f)
-        private val up = Ui.iconButton(c, Icon.Kind.CHEVRON, tr("Monter"), visible = 44, iconSize = 20) { actions.moveStep(index, -1) }
-        private val down = Ui.iconButton(c, Icon.Kind.CHEVRON, tr("Descendre"), visible = 44, iconSize = 20) { actions.moveStep(index, 1) }
+        private val up = Ui.iconButton(c, Icon.Kind.CHEVRON, tr("Monter"), visible = 44, iconSize = 20) { move(-1) }
+        private val down = Ui.iconButton(c, Icon.Kind.CHEVRON, tr("Descendre"), visible = 44, iconSize = 20) { move(1) }
+
+        /** L'étape bouge, le bouton reste : le lecteur d'écran dit sa nouvelle place. */
+        private fun move(by: Int) {
+            actions.moveStep(index, by)
+            Access.say(root, tr("Étape %d", index + by + 1))
+        }
 
         private val col = Ui.vertical(c)
         private var refusedShown = false
@@ -479,6 +499,7 @@ class EditeurScreen(c: Context, private val actions: EditActions, private val na
             col.isFocusable = true
             col.setOnClickListener { hideKeyboard(it); actions.openStep(index) }
             root.addView(col, Ui.lp(0, Ui.WRAP, 1f))
+            for (b in listOf(up, down)) Access.button(b) { "${it.contentDescription}, " + tr("Étape %d", index + 1) }
             (up.getChildAt(0)).rotation = -90f
             (down.getChildAt(0)).rotation = 90f
             root.addView(up, LinearLayout.LayoutParams(Ui.dp(Ui.TOUCH), Ui.dp(Ui.TOUCH)).apply { leftMargin = Ui.dp(4) })
