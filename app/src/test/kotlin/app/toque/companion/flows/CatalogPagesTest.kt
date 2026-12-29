@@ -1,5 +1,6 @@
 package app.toque.companion.flows
 
+import app.toque.companion.link.LinkPhase
 import app.toque.companion.link.MemoryLinkStore
 import app.toque.companion.link.PairResult
 import app.toque.companion.link.RobotLink
@@ -52,6 +53,7 @@ class CatalogPagesTest {
         }
     }, 0, InetAddress.getByName("127.0.0.1")).also { it.start() }
     private lateinit var link: RobotLink
+    private lateinit var cache: CatalogCache
 
     @After fun tearDown() {
         hold?.countDown()
@@ -81,7 +83,9 @@ class CatalogPagesTest {
         assertTrue(done.await(20, TimeUnit.SECONDS))
         assertTrue("$r", r is PairResult.Paired)
         val nav = FakeNav()
-        return onMain { CatalogFlow(link, nav, onList, {}, {}, schedule).also { nav.select(Tab.RECIPES) } }
+        val cacheDir = java.nio.file.Files.createTempDirectory("catalog-prefetch-test").toFile()
+        cache = CatalogCache(cacheDir)
+        return onMain { CatalogFlow(link, nav, onList, {}, {}, schedule, cache = cache).also { nav.select(Tab.RECIPES) } }
     }
 
     @Test fun pagesOfFortyEightAndAMatchingLookAhead() {
@@ -103,6 +107,18 @@ class CatalogPagesTest {
         assertEquals(60, onMain { list.items.map { it.id }.toSet().size })
     }
 
+    @Test fun prefetchStartsAfterTheVisiblePageWhenConnected() {
+        var list = RecettesState()
+        val flow = flow { list = it }
+        onMain { link.follow("catalog-prefetch-test") }
+        eventually("liaison connectée") { link.status.phase == LinkPhase.CONNECTED }
+        onMain { flow.ensureLoaded() }
+        eventually("première page visible") { !list.loading && list.items.size == 48 }
+        eventually("préchargement de la page suivante") { asked.contains("|48|48") }
+        assertEquals("|0|48", asked.first())
+        assertEquals("|48|48", asked.last())
+    }
+
     @Test fun searchKeepsThePreviousCardsUntilTheAnswer() {
         var list = RecettesState()
         val seen = CopyOnWriteArrayList<RecettesState>()
@@ -115,7 +131,7 @@ class CatalogPagesTest {
         // La réponse est retenue : la recherche est partie, les cartes d'avant restent, estompées.
         hold = CountDownLatch(1)
         onMain { flow.search("Soupe") }
-        eventually("recherche partie") { asked.size == 2 && list.loading }
+        eventually("recherche partie") { asked.any { it.startsWith("Soupe|") } && list.loading }
         onMain {
             assertTrue(list.stale)
             assertEquals(before, list.items)
