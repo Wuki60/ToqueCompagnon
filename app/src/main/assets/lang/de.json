@@ -175,7 +175,7 @@
   "Titre": "Titel",
   "Tiédir": "Erwärmen",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque legt eine Kopie dieses Rezepts so wie angezeigt in „Meine Rezepte“ an, damit du sie bearbeiten kannst. Das Lidl-Rezept bleibt unverändert.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque berechnet Mengen und Abwiegen neu, aber nicht Zeiten, Geschwindigkeiten und Temperaturen, und auch nicht die Zahlen in den Schritten (Eier, Löffel). Manche Rezepte lassen sich schlecht anpassen: Dampfgaren (mindestens 500 g Wasser im Mixtopf lassen), Knetteige, Backwaren, lange Garzeiten. Behalte das Garen und die Füllmenge des Mixtopfs im Blick.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque berechnet Mengen und Abwiegen neu, aber nicht Zeiten, Geschwindigkeiten und Temperaturen. Im Zweifel gilt beim Text der Schritte die Zutatenliste. Manche Rezepte lassen sich schlecht anpassen: Dampfgaren (mindestens 500 g Wasser im Mixtopf lassen), Knetteige, Backwaren, lange Garzeiten. Behalte das Garen und die Füllmenge des Mixtopfs im Blick.",
   "Toutes": "Alle",
   "Turbo": "Turbo",
   "Turbo = vitesse 10": "Turbo = Geschwindigkeit 10",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Foto zu groß: höchstens %d MB",
   "Le robot n'enregistre pas les photos du téléphone": "Der Roboter speichert keine Fotos vom Handy",
   "Le robot n'enregistre pas les notes du téléphone": "Der Roboter speichert keine Notizen vom Handy",
-  "Notes trop longues : %d caractères au plus": "Notizen zu lang: höchstens %d Zeichen"
+  "Notes trop longues : %d caractères au plus": "Notizen zu lang: höchstens %d Zeichen",
+  "Par auteur": "Nach Autor",
+  "Fruits et légumes": "Obst und Gemüse",
+  "Pain et boulangerie": "Brot und Backwaren",
+  "Viande, charcuterie et poisson": "Fleisch, Wurst und Fisch",
+  "Rayon frais": "Kühlregal",
+  "Surgelés": "Tiefkühlware",
+  "Épicerie et conserves": "Trockenware und Konserven",
+  "Épices, huiles et sauces": "Gewürze, Öl und Saucen",
+  "Boissons": "Getränke",
+  "Autres articles": "Sonstiges"
 }

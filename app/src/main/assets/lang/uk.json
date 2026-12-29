@@ -186,7 +186,7 @@
   "Titre": "Назва",
   "Tiédir": "Підігрів",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque створить копію цього рецепта у вкладці «Мої рецепти» в поточному вигляді для редагування. Оригінал Lidl залишиться незмінним.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque перераховує кількість та вагу інгредієнтів, але не час, швидкість, температуру чи поштучні кількості в описі (яйця, ложки). Деякі рецепти погано масштабуються: пара (тримайте щонайменше 500 г води в чаші), замішування тіста, випічка або тривале варіння. Слідкуйте за процесом та заповненням чаші.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque перераховує кількість та вагу інгредієнтів, але не час, швидкість чи температуру. Якщо текст кроку викликає сумнів, орієнтуйтеся на список інгредієнтів. Деякі рецепти погано масштабуються: пара (тримайте щонайменше 500 г води в чаші), замішування тіста, випічка або тривале варіння. Слідкуйте за процесом та заповненням чаші.",
   "Toutes": "Всі",
   "Turbo": "Турбо",
   "Turbo = vitesse 10": "Турбо = швидкість 10",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Фото завелике: щонайбільше %d МБ",
   "Le robot n'enregistre pas les photos du téléphone": "Робот не зберігає фото з телефона",
   "Le robot n'enregistre pas les notes du téléphone": "Робот не зберігає нотатки з телефона",
-  "Notes trop longues : %d caractères au plus": "Нотатки задовгі: щонайбільше %d символів"
+  "Notes trop longues : %d caractères au plus": "Нотатки задовгі: щонайбільше %d символів",
+  "Par auteur": "За автором",
+  "Fruits et légumes": "Фрукти та овочі",
+  "Pain et boulangerie": "Хліб і випічка",
+  "Viande, charcuterie et poisson": "М'ясо, ковбаси та риба",
+  "Rayon frais": "Молочне та охолоджене",
+  "Surgelés": "Заморожене",
+  "Épicerie et conserves": "Бакалія та консерви",
+  "Épices, huiles et sauces": "Спеції, олії та соуси",
+  "Boissons": "Напої",
+  "Autres articles": "Інше"
 }

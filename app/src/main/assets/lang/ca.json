@@ -626,7 +626,7 @@
   "Toque Compagnon a besoin de l'appareil photo pour lire le QR code du robot.": "Toque Compagnon necessita la càmera per llegir el codi QR del robot.",
   "Toque Compagnon suit le robot": "Toque Compagnon segueix el robot",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque crea una còpia d'aquesta recepta, tal com es mostra, a Les meves receptes perquè la puguis modificar. La recepta Lidl es queda tal com està.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalcula les quantitats i les pesades, però no els temps, les velocitats ni les temperatures, ni els nombres escrits als passos (ous, cullerades). Algunes receptes no s'adapten bé: vapor (deixa com a mínim 500 g d'aigua al bol), masses per pastar, pastisseria i coccions llargues. Vigila la cocció i que el bol no estigui massa ple.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalcula les quantitats i les pesades, però no els temps, les velocitats ni les temperatures. En el text dels passos, en cas de dubte, fes cas de la llista d'ingredients. Algunes receptes no s'adapten bé: vapor (deixa com a mínim 500 g d'aigua al bol), masses per pastar, pastisseria i coccions llargues. Vigila la cocció i que el bol no estigui massa ple.",
   "Touchez l'étoile d'une recette, ici ou sur le robot.": "Toca l'estrella d'una recepta, aquí o al robot.",
   "Touchez la recette sur l'accueil, puis Cuisiner.": "Toca la recepta a la pantalla d'inici i després Cuina.",
   "Toujours sur le robot": "Sempre al robot",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Foto massa pesada: %d MB com a màxim",
   "Le robot n'enregistre pas les photos du téléphone": "El robot no desa fotos del telèfon",
   "Le robot n'enregistre pas les notes du téléphone": "El robot no desa notes del telèfon",
-  "Notes trop longues : %d caractères au plus": "Notes massa llargues: %d caràcters com a màxim"
+  "Notes trop longues : %d caractères au plus": "Notes massa llargues: %d caràcters com a màxim",
+  "Par auteur": "Per autor",
+  "Fruits et légumes": "Fruites i verdures",
+  "Pain et boulangerie": "Pa i fleca",
+  "Viande, charcuterie et poisson": "Carn, embotits i peix",
+  "Rayon frais": "Refrigerats",
+  "Surgelés": "Congelats",
+  "Épicerie et conserves": "Rebost i conserves",
+  "Épices, huiles et sauces": "Espècies, olis i salses",
+  "Boissons": "Begudes",
+  "Autres articles": "Altres articles"
 }

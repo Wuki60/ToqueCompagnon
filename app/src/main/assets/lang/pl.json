@@ -175,7 +175,7 @@
   "Titre": "Tytuł",
   "Tiédir": "Podgrzewanie",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque tworzy w \"Moich przepisach\" kopię przepisu w takiej postaci, w jakiej jest wyświetlany, aby można było go edytować. Przepis Lidl pozostaje bez zmian.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque przelicza ilości i wagi do odważenia, ale nie zmienia czasów, prędkości ani temperatur ani liczb wpisanych w krokach (jajka, łyżki). Niektóre przepisy mogą wymagać ręcznego dostosowania: gotowanie na parze (zostaw w naczyniu co najmniej 500 g wody), ciasta wyrabiane, wypieki i długie gotowanie. Pilnuj gotowania i napełnienia naczynia.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque przelicza ilości i wagi do odważenia, ale nie zmienia czasów, prędkości ani temperatur. W razie wątpliwości co do tekstu kroku kieruj się listą składników. Niektóre przepisy mogą wymagać ręcznego dostosowania: gotowanie na parze (zostaw w naczyniu co najmniej 500 g wody), ciasta wyrabiane, wypieki i długie gotowanie. Pilnuj gotowania i napełnienia naczynia.",
   "Toutes": "Wszystkie",
   "Turbo": "Turbo",
   "Turbo = vitesse 10": "Turbo = prędkość 10",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Zdjęcie za duże: najwyżej %d MB",
   "Le robot n'enregistre pas les photos du téléphone": "Robot nie zapisuje zdjęć z telefonu",
   "Le robot n'enregistre pas les notes du téléphone": "Robot nie zapisuje notatek z telefonu",
-  "Notes trop longues : %d caractères au plus": "Notatki za długie: najwyżej %d znaków"
+  "Notes trop longues : %d caractères au plus": "Notatki za długie: najwyżej %d znaków",
+  "Par auteur": "Według autora",
+  "Fruits et légumes": "Owoce i warzywa",
+  "Pain et boulangerie": "Pieczywo",
+  "Viande, charcuterie et poisson": "Mięso, wędliny i ryby",
+  "Rayon frais": "Nabiał i chłodnia",
+  "Surgelés": "Mrożonki",
+  "Épicerie et conserves": "Produkty suche i konserwy",
+  "Épices, huiles et sauces": "Przyprawy, oleje i sosy",
+  "Boissons": "Napoje",
+  "Autres articles": "Pozostałe"
 }

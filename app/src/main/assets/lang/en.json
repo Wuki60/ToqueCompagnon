@@ -175,7 +175,7 @@
   "Titre": "Title",
   "Tiédir": "Warm",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque makes a copy of this recipe, as shown, in My recipes for you to edit. The Lidl recipe stays as it is.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalculates the quantities and weighings, but not the times, speeds or temperatures, nor the numbers written in the steps (eggs, spoonfuls). Some recipes don't adapt well: steaming (keep at least 500 g of water in the bowl), kneaded doughs, baking, long cooking. Keep an eye on the cooking and on how full the bowl is.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalculates the quantities and weighings, but not the times, speeds or temperatures. If the text of a step looks wrong, trust the ingredient list. Some recipes don't adapt well: steaming (keep at least 500 g of water in the bowl), kneaded doughs, baking, long cooking. Keep an eye on the cooking and on how full the bowl is.",
   "Toutes": "All",
   "Turbo": "Turbo",
   "Turbo = vitesse 10": "Turbo = speed 10",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Photo too large: %d MB at most",
   "Le robot n'enregistre pas les photos du téléphone": "The robot does not save photos from the phone",
   "Le robot n'enregistre pas les notes du téléphone": "The robot does not save notes from the phone",
-  "Notes trop longues : %d caractères au plus": "Notes too long: %d characters at most"
+  "Notes trop longues : %d caractères au plus": "Notes too long: %d characters at most",
+  "Par auteur": "By author",
+  "Fruits et légumes": "Fruit and vegetables",
+  "Pain et boulangerie": "Bread and bakery",
+  "Viande, charcuterie et poisson": "Meat, deli and fish",
+  "Rayon frais": "Chilled",
+  "Surgelés": "Frozen",
+  "Épicerie et conserves": "Pantry and tins",
+  "Épices, huiles et sauces": "Spices, oils and sauces",
+  "Boissons": "Drinks",
+  "Autres articles": "Other items"
 }

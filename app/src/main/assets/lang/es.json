@@ -175,7 +175,7 @@
   "Titre": "Título",
   "Tiédir": "Templar",
   "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.": "Toque crea una copia de esta receta, tal como se ve, en Mis recetas para que la edites. La receta de Lidl no cambia.",
-  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures, ni les nombres écrits dans les étapes (œufs, cuillerées). Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalcula las cantidades y los pesajes, pero no los tiempos, las velocidades ni las temperaturas, ni los números escritos en los pasos (huevos, cucharadas). Algunas recetas se adaptan mal: vapor (deja al menos 500 g de agua en el vaso), masas amasadas, repostería, cocciones largas. Vigila la cocción y el llenado del vaso.",
+  "Toque recalcule les quantités et les pesées, mais pas les temps, les vitesses ni les températures. Dans le texte des étapes, fiez-vous à la liste des ingrédients en cas de doute. Certaines recettes s'adaptent mal : vapeur (gardez au moins 500 g d'eau dans le bol), pâtes à pétrir, pâtisserie, cuissons longues. Surveillez la cuisson et le remplissage du bol.": "Toque recalcula las cantidades y los pesajes, pero no los tiempos, las velocidades ni las temperaturas. En el texto de los pasos, en caso de duda, guíate por la lista de ingredientes. Algunas recetas se adaptan mal: vapor (deja al menos 500 g de agua en el vaso), masas amasadas, repostería, cocciones largas. Vigila la cocción y el llenado del vaso.",
   "Toutes": "Todas",
   "Turbo": "Turbo",
   "Turbo = vitesse 10": "Turbo = velocidad 10",
@@ -931,5 +931,15 @@
   "Photo trop lourde : %d Mo au plus": "Foto demasiado pesada: %d MB como máximo",
   "Le robot n'enregistre pas les photos du téléphone": "El robot no guarda fotos del teléfono",
   "Le robot n'enregistre pas les notes du téléphone": "El robot no guarda notas del teléfono",
-  "Notes trop longues : %d caractères au plus": "Notas demasiado largas: %d caracteres como máximo"
+  "Notes trop longues : %d caractères au plus": "Notas demasiado largas: %d caracteres como máximo",
+  "Par auteur": "Por autor",
+  "Fruits et légumes": "Frutas y verduras",
+  "Pain et boulangerie": "Pan y panadería",
+  "Viande, charcuterie et poisson": "Carne, embutidos y pescado",
+  "Rayon frais": "Refrigerados",
+  "Surgelés": "Congelados",
+  "Épicerie et conserves": "Despensa y conservas",
+  "Épices, huiles et sauces": "Especias, aceites y salsas",
+  "Boissons": "Bebidas",
+  "Autres articles": "Otros artículos"
 }
