@@ -941,5 +941,16 @@
   "Épicerie et conserves": "Бакалія та консерви",
   "Épices, huiles et sauces": "Спеції, олії та соуси",
   "Boissons": "Напої",
-  "Autres articles": "Інше"
+  "Autres articles": "Інше",
+  "%d incompatible(s)": "%d несумісних",
+  "Certificat du serveur non reconnu": "Сертифікат сервера не розпізнано",
+  "Depuis %s": "З %s",
+  "Depuis un flux personnalisé": "Із власної стрічки",
+  "Flux personnalisé": "Власна стрічка",
+  "Jeton refusé par le serveur : vérifiez le jeton": "Сервер відхилив токен: перевірте токен",
+  "Pas de flux personnalisé à cette adresse": "За цією адресою немає власної стрічки рецептів",
+  "Réponse %d du serveur": "Відповідь %d від сервера",
+  "Réponse illisible du serveur": "Нечитабельна відповідь сервера",
+  "Serveur injoignable": "Сервер недоступний",
+  "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette d'origine reste telle quelle.": "Toque створює копію цього рецепта в «Моїх рецептах», як показано, щоб ви могли його змінити. Оригінальний рецепт залишається без змін."
 }

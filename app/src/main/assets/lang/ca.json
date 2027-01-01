@@ -941,5 +941,16 @@
   "Épicerie et conserves": "Rebost i conserves",
   "Épices, huiles et sauces": "Espècies, olis i salses",
   "Boissons": "Begudes",
-  "Autres articles": "Altres articles"
+  "Autres articles": "Altres articles",
+  "%d incompatible(s)": "%d incompatible(s)",
+  "Certificat du serveur non reconnu": "Certificat del servidor no reconegut",
+  "Depuis %s": "Des de %s",
+  "Depuis un flux personnalisé": "D'un feed personalitzat",
+  "Flux personnalisé": "Feed personalitzat",
+  "Jeton refusé par le serveur : vérifiez le jeton": "Testimoni rebutjat pel servidor: comproveu el testimoni",
+  "Pas de flux personnalisé à cette adresse": "No hi ha cap feed personalitzat en aquesta adreça",
+  "Réponse %d du serveur": "Resposta %d del servidor",
+  "Réponse illisible du serveur": "Resposta il·legible del servidor",
+  "Serveur injoignable": "Servidor inabastable",
+  "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette d'origine reste telle quelle.": "Toque crea una còpia d'aquesta recepta a Les meves receptes, tal com es mostra, perquè la puguis modificar. La recepta original es manté intacta."
 }

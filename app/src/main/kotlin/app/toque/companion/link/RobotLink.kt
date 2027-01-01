@@ -563,8 +563,8 @@ class RobotLink(
     // ------------------------------------------------------------------ lectures (écrans à venir)
 
     fun journal(after: Long, limit: Int = 100, done: (Result<JournalPage>) -> Unit) = request(reads, { it.journal(after, limit) }, done)
-    fun recipes(text: String, filter: CatalogFilter, offset: Int, limit: Int, category: String = "", done: (Result<CatalogPageWire>) -> Unit) =
-        request(reads, { it.recipes(text, filter, offset, limit, category) }, done)
+    fun recipes(text: String, filter: CatalogFilter, offset: Int, limit: Int, category: String = "", provider: String = "", done: (Result<CatalogPageWire>) -> Unit) =
+        request(reads, { it.recipes(text, filter, offset, limit, category, provider) }, done)
     /** Fiche d'une recette ; [base] : à son propre nombre de personnes (un robot plus ancien l'ignore). */
     fun recipe(id: String, base: Boolean = false, done: (Result<RecipeDetail>) -> Unit) = request(reads, { it.recipe(id, base) }, done)
     /** Nombre de personnes enregistré sur le robot ; rend la fiche à ce nombre. */

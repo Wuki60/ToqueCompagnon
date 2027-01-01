@@ -941,5 +941,16 @@
   "Épicerie et conserves": "Trockenware und Konserven",
   "Épices, huiles et sauces": "Gewürze, Öl und Saucen",
   "Boissons": "Getränke",
-  "Autres articles": "Sonstiges"
+  "Autres articles": "Sonstiges",
+  "%d incompatible(s)": "%d inkompatibel",
+  "Certificat du serveur non reconnu": "Serverzertifikat nicht erkannt",
+  "Depuis %s": "Aus %s",
+  "Depuis un flux personnalisé": "Aus Custom Feed",
+  "Flux personnalisé": "Custom Feed",
+  "Jeton refusé par le serveur : vérifiez le jeton": "Token vom Server abgelehnt: Token prüfen",
+  "Pas de flux personnalisé à cette adresse": "Kein Custom Feed unter dieser Adresse",
+  "Réponse %d du serveur": "Antwort %d vom Server",
+  "Réponse illisible du serveur": "Unlesbare Antwort vom Server",
+  "Serveur injoignable": "Server nicht erreichbar",
+  "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette d'origine reste telle quelle.": "Toque erstellt eine Kopie dieses Rezepts unter Meine Rezepte, so wie es angezeigt wird, damit Sie es bearbeiten können. Das Originalrezept bleibt unverändert."
 }

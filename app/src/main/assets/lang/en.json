@@ -941,5 +941,16 @@
   "Épicerie et conserves": "Pantry and tins",
   "Épices, huiles et sauces": "Spices, oils and sauces",
   "Boissons": "Drinks",
-  "Autres articles": "Other items"
+  "Autres articles": "Other items",
+  "%d incompatible(s)": "%d incompatible",
+  "Certificat du serveur non reconnu": "Server certificate not recognised",
+  "Depuis %s": "From %s",
+  "Depuis un flux personnalisé": "From Custom Feed",
+  "Flux personnalisé": "Custom Feed",
+  "Jeton refusé par le serveur : vérifiez le jeton": "Token refused by the server: check the token",
+  "Pas de flux personnalisé à cette adresse": "No custom recipe feed at this address",
+  "Réponse %d du serveur": "Reply %d from the server",
+  "Réponse illisible du serveur": "Unreadable reply from the server",
+  "Serveur injoignable": "Server unreachable",
+  "Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette d'origine reste telle quelle.": "Toque creates a copy of this recipe in My recipes, as shown, so you can edit it. The original recipe stays as it is."
 }

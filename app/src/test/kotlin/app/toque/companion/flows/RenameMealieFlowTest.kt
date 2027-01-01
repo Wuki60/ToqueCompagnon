@@ -287,4 +287,48 @@ class RenameMealieFlowTest {
         assertEquals("Desserts · 2 étapes", onMain { recipeSubtitle(fiche!!.personal, fiche!!.category, fiche!!.stepCount, fiche!!.mealie) })
         onMain { flow.close() }
     }
+
+    @Test fun feedProviderChipsBadgesAndSheetEndToEnd() {
+        val robot = robot()
+        val a = robot.addFeed("feed-a", "Velouté A", provider = "Catalog A")
+        val b = robot.addFeed("feed-b", "Velouté B", provider = "Catalog B")
+        val link = paired(robot)
+        val nav = FakeNav()
+        var list = RecettesState()
+        var fiche: FicheState? = null
+        val flow = onMain { CatalogFlow(link, nav, { list = it }, { fiche = it }, {}, schedule, pageSize = 10) }
+        onMain { link.follow("test"); nav.select(Tab.RECIPES); flow.ensureLoaded() }
+        eventually("pastilles fournisseur") { !list.loading && list.filters.size > 4 }
+
+        val chipA = RecipeChip.provider("Catalog A")
+        val chipB = RecipeChip.provider("Catalog B")
+        assertTrue(onMain { chipA in list.filters && chipB in list.filters })
+        assertEquals("Catalog A", chipA.label)
+
+        // Filter by provider A: only feed-a returns, with its native badge.
+        onMain { flow.filter(chipA) }
+        eventually("recettes Catalog A") { list.filter == chipA && !list.loading && list.items.isNotEmpty() }
+        assertEquals(listOf(a.id), onMain { list.items.map { it.id } })
+        assertEquals("Catalog A", onMain { list.items.single().badge })
+
+        // Filter by provider B: only feed-b returns.
+        onMain { flow.filter(chipB) }
+        eventually("recettes Catalog B") { list.filter == chipB && !list.loading && list.items.isNotEmpty() }
+        assertEquals(listOf(b.id), onMain { list.items.map { it.id } })
+        assertEquals("Catalog B", onMain { list.items.single().badge })
+
+        // Open detail sheet for feed-a: subtitle shows "Depuis Catalog A · 2 étapes" and copy text says original recipe.
+        onMain { flow.openRecipe(a.id) }
+        eventually("fiche flux chargée") { fiche?.loading == false && fiche?.id == a.id }
+        val f = onMain { fiche!! }
+        assertTrue(f.feed)
+        assertEquals("Catalog A", f.provider)
+        assertFalse(f.mealie)
+        assertEquals("Depuis Catalog A · 2 étapes", recipeSubtitle(f.personal, f.category, f.stepCount, f.mealie, f.feed, f.provider))
+        assertTrue(myVersionText(f).endsWith("La recette d'origine reste telle quelle."))
+
+        // Unlabeled feed recipe falls back to generic label.
+        assertEquals("Depuis un flux personnalisé · 2 étapes", recipeSubtitle(false, "Soupes", 2, feed = true, provider = ""))
+        onMain { flow.close() }
+    }
 }
