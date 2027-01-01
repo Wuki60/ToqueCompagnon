@@ -174,7 +174,7 @@ class CatalogFlow(
     private fun fetch(g: Int, offset: Int) {
         val q = list.query.trim()
         val f = list.filter
-        link.recipes(q, CatalogFilter.of(f), offset, pageSize, f.category) { r ->
+        link.recipes(q, CatalogFilter.of(f), offset, pageSize, f.category, f.provider) { r ->
             if (g != listGen) return@recipes
             r.onSuccess { page ->
                 if (offset == 0) {
@@ -675,12 +675,25 @@ class CatalogFlow(
         /** Recettes par page (voir le paramètre pageSize). */
         const val PAGE_SIZE = 48
 
-        fun card(r: RecipeSummary) = RecipeCard(r.id, r.title, r.totalMinutes.takeIf { it > 0 }, r.category, r.user, r.favorite, r.hasImage)
+        fun card(r: RecipeSummary) = RecipeCard(
+            r.id, r.title, r.totalMinutes.takeIf { it > 0 }, r.category, r.user, r.favorite, r.hasImage,
+            badge = cardBadge(r),
+        )
+
+        private fun cardBadge(r: RecipeSummary): String = when {
+            r.user -> tr("Perso")
+            r.source == RecipeDetail.SOURCE_MEALIE -> "Mealie"
+            r.source == RecipeDetail.SOURCE_TANDOOR -> "Tandoor"
+            r.source == RecipeDetail.SOURCE_FEED -> r.provider.trim().let {
+                if (it.length > 16) it.take(15).trim() + "…" else it
+            }.ifEmpty { tr("Flux personnalisé") }
+            else -> ""
+        }
 
         fun fiche(d: RecipeDetail) = FicheState(
             id = d.id, title = d.title, personal = d.user, category = d.category, stepCount = d.steps.size, favorite = d.favorite,
-            // D'où vient la recette (absent chez un robot plus ancien : ni Mealie ni communauté).
-            mealie = d.mealie, community = d.community,
+            // D'où vient la recette (absent chez un robot plus ancien : ni Mealie ni communauté ni flux).
+            mealie = d.mealie, community = d.community, feed = d.feed, provider = d.provider,
             // Réglage du propriétaire par étape (absent chez un robot plus ancien : la fiche reste comme avant).
             ownSettings = d.ownSettings,
             picture = d.hasImage, durationMin = d.totalMinutes.takeIf { it > 0 }, servings = d.servings.takeIf { it > 0 },

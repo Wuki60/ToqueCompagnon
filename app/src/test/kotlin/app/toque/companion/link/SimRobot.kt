@@ -83,8 +83,10 @@ class SimRobot {
     @Volatile var editorOpen: String? = null
     /** Recettes d'un serveur Mealie relié au robot ([addMealie]), en lecture seule comme sur le robot. */
     val mealie = java.util.concurrent.ConcurrentHashMap<String, Recipe>()
+    /** Recettes d'un flux personnalisé relié au robot ([addFeed]), en lecture seule. */
+    val feed = java.util.concurrent.ConcurrentHashMap<String, Recipe>()
     /** La recette telle qu'enregistrée. */
-    fun stored(id: String): Recipe? = written[id] ?: mealie[id] ?: byId[id]
+    fun stored(id: String): Recipe? = written[id] ?: mealie[id] ?: feed[id] ?: byId[id]
 
     /**
      * Relie un « serveur Mealie » qui apporte une recette inventée : elle entre au catalogue (la pastille
@@ -96,7 +98,18 @@ class SimRobot {
             ingredients = listOf(IngredientGroup(items = listOf(Ingredient("3", "", "pommes"), Ingredient("120", "g", "Farine")))),
             steps = listOf(Step("Mettre la farine dans le bol.", weigh = Weigh("Farine", 120)), Step("Mélanger.", StepMachine(StepProgram.MANUAL, 30, 3))))
         mealie[r.id] = r
-        index = SearchIndex(recipes + r)
+        index = SearchIndex(recipes + mealie.values + feed.values)
+        return r
+    }
+
+    /** Adds a custom-feed recipe with an optional [provider] label to the simulated robot's catalogue. */
+    fun addFeed(id: String = "feed-soup-1", title: String = "Soupe du flux", provider: String = ""): Recipe {
+        val r = Recipe(id = id, title = title, category = "Soupes", servings = 4, totalMinutes = 25,
+            source = app.toque.core.recipes.RecipeSource.FEED, provider = provider,
+            ingredients = listOf(IngredientGroup(items = listOf(Ingredient("500", "g", "Carottes")))),
+            steps = listOf(Step("Mettre les carottes.", weigh = Weigh("Carottes", 500)), Step("Cuire.", StepMachine(StepProgram.MANUAL, 120, 1, 100))))
+        feed[r.id] = r
+        index = SearchIndex(recipes + mealie.values + feed.values)
         return r
     }
     /** La recette à son propre nombre, corrections comprises. */

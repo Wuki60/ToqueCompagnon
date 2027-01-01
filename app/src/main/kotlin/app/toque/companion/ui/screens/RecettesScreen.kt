@@ -84,6 +84,8 @@ data class RecipeCard(
     val favorite: Boolean = false,
     /** La recette a une photo : la carte la demande à [PictureSource]. */
     val picture: Boolean = false,
+    /** Étiquette d'origine affichée sur la vignette (« Perso », « Mealie », nom du fournisseur de flux…) ; vide : aucune. */
+    val badge: String = "",
 )
 
 /** « 35 min · Soupes » : la ligne grise d'une carte. */
@@ -335,7 +337,9 @@ class RecettesScreen(c: Context, private val actions: RecipeActions, private val
         fun bind(r: RecipeCard) {
             id = r.id
             thumb.bind(r.id, r.title, r.picture, pictures, 180)
-            Ui.show(badge, r.personal)
+            val badgeText = r.badge.ifBlank { if (r.personal) tr("Perso") else "" }
+            Ui.set(badge, badgeText)
+            Ui.show(badge, badgeText.isNotEmpty())
             favorite = r.favorite
             val editable = state?.canFavorite == true
             // Bouton : toujours là, rempli ou creux sur un rond sombre ; sinon le repère d'avant, seulement pour un favori.

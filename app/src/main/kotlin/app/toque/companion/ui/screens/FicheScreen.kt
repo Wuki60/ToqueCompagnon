@@ -93,6 +93,10 @@ data class FicheState(
     val mealie: Boolean = false,
     /** Recette de la communauté toqueapp.org (même source) : « Ma version » le dit. */
     val community: Boolean = false,
+    /** Recette d'un flux JSON personnalisé relié au robot (RecipeDetail.source = "feed"). */
+    val feed: Boolean = false,
+    /** Fournisseur nommé d'une recette de flux personnalisé (RecipeDetail.provider) ; vide : libellé générique. */
+    val provider: String = "",
     /**
      * La recette prend le réglage du propriétaire par étape, sans copie (RecipeDetail.ownSettings : Mealie, chez un
      * robot qui le dit) : les étapes portent leurs marques ([FicheStep.own], [FicheStep.review]).
@@ -113,15 +117,29 @@ data class FicheState(
  */
 data class FicheStep(val text: String, val detail: String = "", val own: String = "", val review: Boolean = false)
 
-/** « Ma recette · 6 étapes », « Depuis Mealie · 6 étapes » ou « Soupes · 6 étapes ». */
-internal fun recipeSubtitle(personal: Boolean, category: String, stepCount: Int, mealie: Boolean = false): String =
-    listOfNotNull(if (personal) tr("Ma recette") else if (mealie) tr("Depuis Mealie") else category.takeIf { it.isNotBlank() },
-        if (stepCount > 0) tr("%d étapes", stepCount) else null).joinToString(" · ")
+/** « Ma recette · 6 étapes », « Depuis Mealie · 6 étapes », « Depuis Mon Blog · 6 étapes » ou « Soupes · 6 étapes ». */
+internal fun recipeSubtitle(
+    personal: Boolean,
+    category: String,
+    stepCount: Int,
+    mealie: Boolean = false,
+    feed: Boolean = false,
+    provider: String = "",
+): String = listOfNotNull(
+    when {
+        personal -> tr("Ma recette")
+        mealie -> tr("Depuis Mealie")
+        feed -> if (provider.isNotBlank()) tr("Depuis %s", provider) else tr("Depuis un flux personnalisé")
+        else -> category.takeIf { it.isNotBlank() }
+    },
+    if (stepCount > 0) tr("%d étapes", stepCount) else null,
+).joinToString(" · ")
 
 /** Texte de « Ma version », celui de la page de la recette du robot : ce qui reste tel quel dépend d'où vient la recette. */
 internal fun myVersionText(s: FicheState): String = when {
     s.mealie -> tr("Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette reste telle quelle dans Mealie.")
     s.community -> tr("Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette de la communauté reste telle quelle.")
+    s.feed -> tr("Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette d'origine reste telle quelle.")
     else -> tr("Toque crée une copie de cette recette dans Mes recettes, telle qu'elle est affichée, pour que vous la modifiiez. La recette Lidl reste telle quelle.")
 }
 
@@ -365,7 +383,7 @@ class FicheScreen(c: Context, private val actions: RecipeActions, private val pi
             scroll.scrollTo(0, 0)
         }
         Ui.set(bar.title, s.title)
-        Ui.set(bar.subtitle, recipeSubtitle(s.personal, s.category, s.stepCount, s.mealie))
+        Ui.set(bar.subtitle, recipeSubtitle(s.personal, s.category, s.stepCount, s.mealie, s.feed, s.provider))
         // Robot qui enregistre les favoris : l'étoile-bouton ; sinon l'étiquette d'avant, pour un favori.
         Ui.show(favorite, s.favorite && !s.canFavorite)
         Ui.show(star, s.canFavorite)
